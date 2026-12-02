@@ -1,6 +1,7 @@
 /* Onboarding — pilih template (brand/affiliate/creator) -> agent & skill Muse */
 "use strict";
 const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function toast(msg, isErr = true) {
   const t = $("#toast");
@@ -47,16 +48,16 @@ async function init() {
   $("#template-list").innerHTML = catalog.templates.map((t) => {
     const tp = packs[t.id] || [];
     const chips = tp.slice(0, 10)
-      .map((p) => `<span class="badge" style="font-size:.72rem">${p.name}</span>`).join("");
+      .map((p) => `<span class="badge" style="font-size:.72rem">${esc(p.name)}</span>`).join("");
     const more = tp.length > 10 ? `<span class="badge" style="font-size:.72rem">+${tp.length - 10} lagi</span>` : "";
     return `
-    <label class="card" style="cursor:pointer;padding:.85rem 1rem" data-tpl-card="${t.id}">
+    <label class="card" style="cursor:pointer;padding:.85rem 1rem" data-tpl-card="${esc(t.id)}">
       <div class="row" style="justify-content:space-between">
-        <b>${t.name}</b>
-        <input type="checkbox" data-tpl="${t.id}" style="width:auto">
+        <b>${esc(t.name)}</b>
+        <input type="checkbox" data-tpl="${esc(t.id)}" style="width:auto">
       </div>
-      <div class="muted" style="font-size:.82rem">${t.desc}</div>
-      <div class="muted" style="font-size:.78rem;margin-top:.35rem">Agent: ${PREVIEW[t.id].agents}</div>
+      <div class="muted" style="font-size:.82rem">${esc(t.desc)}</div>
+      <div class="muted" style="font-size:.78rem;margin-top:.35rem">Agent: ${PREVIEW[t.id] ? PREVIEW[t.id].agents : ""}</div>
       <div class="row" style="margin-top:.5rem;gap:.3rem">${chips}${more}</div>
     </label>`;
   }).join("");
@@ -64,7 +65,7 @@ async function init() {
   // Platform
   $("#platform-list").innerHTML = catalog.platforms.map((p) => `
     <label class="badge" style="cursor:pointer;padding:.45rem .9rem;font-size:.85rem">
-      <input type="checkbox" data-plat="${p}" style="width:auto"> ${p}
+      <input type="checkbox" data-plat="${esc(p)}" style="width:auto"> ${esc(p)}
     </label>`).join("");
 
   // Prefill bila profil sudah ada (mode edit)

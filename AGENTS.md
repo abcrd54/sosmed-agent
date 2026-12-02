@@ -2,19 +2,21 @@
 
 Repo ini adalah **platform social media management** (brand/bisnis, affiliate,
 content creator) dengan visualisasi kantor pixel untuk para agent.
-Arsitektur lengkap: `PLAN.md`. Baca itu dulu sebelum bekerja.
+**Core engine: Muse AI** — baca `MUSE.md` untuk konteks operasional lengkap.
+Arsitektur lengkap: `PLAN.md`.
 
 ## Peta repo
 
 ```
-server/          Backend Rust (axum) — API, auth multi-user, scheduler, connector platform, shortlink
-web/office/      Office canvas (adaptasi UI My Virtual Office) — kantor pixel per user
+server/          Backend Rust (axum) — API, auth multi-user, scheduler, shortlink, katalog skill
+web/office/      Office canvas (adaptasi turunan My Virtual Office, AGPL — lihat THIRD_PARTY_NOTICES.md)
 web/app/         Dashboard admin (login, onboarding, konten, kalender, akun, affiliate, tugas Muse)
 worker/          Kanal kerja Muse AI — per user: inbox/<user>/<task-id>/ → outbox/<user>/<task-id>/
 worker/skills/   Skill library (SKILL.md packs dari GitHub, MIT) — mapping template di manifest.json
-reference/mvo/   Sumber My Virtual Office (AGPL) — referensi JANGAN diubah, JANGAN jadi dependensi langsung
 docs/            Dokumen keputusan & runbook
+MUSE.md          KONTEKS OPERASIONAL Muse AI — core engine platform (WAJIB dibaca Muse)
 PLAN.md          Rencana & arsitektur (dokumen hidup — update kalau ada perubahan)
+THIRD_PARTY_NOTICES.md  Atribusi pihak ketiga (wajib dipertahankan)
 vo-data/         Data runtime lokal (SQLite, config, secrets) — JANGAN commit, JANGAN baca secrets
 ```
 

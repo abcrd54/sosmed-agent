@@ -276,7 +276,7 @@ async function loadSkills() {
     profileSkills = (profile && profile.skills) || [];
     $("#skills-panel").hidden = profileSkills.length === 0;
     $("#skill-list").innerHTML = profileSkills.map((s) =>
-      `<button class="btn secondary small" data-skill="${s.id}">${s.name}</button>`).join("");
+      `<button class="btn secondary small" data-skill="${esc(s.id)}">${esc(s.name)}</button>`).join("");
     $$("[data-skill]").forEach((b) => b.addEventListener("click", () => {
       const s = profileSkills.find((x) => x.id === b.dataset.skill);
       if (!s) return;

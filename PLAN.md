@@ -3,7 +3,8 @@
 Platform social media management (brand/bisnis, affiliate, content creator) berbasis
 adaptasi **My Virtual Office** (AGPL-3.0, pemakaian pribadi).
 
-**Sumber referensi:** `E:\project\my-virtual-office` (v0.13.1, sudah di-clone)
+**Atribusi:** frontend `web/office/` adalah turunan My Virtual Office (AGPL-3.0) —
+lihat `THIRD_PARTY_NOTICES.md`. Repo ini berdiri sendiri tanpa checkout referensi.
 **Target:** `E:\project\office-agent`
 
 ## 0. Arsitektur final (hybrid STB + VM Muse)
@@ -82,7 +83,7 @@ Keputusan: **self-hosted bersama** (satu instalasi STB untuk beberapa user),
 - **Skala**: SQLite row-level cukup untuk puluhan user di STB. Kalau suatu saat jadi
   SaaS publik: pertimbangkan DB per user + review AGPL lagi.
 
-## 1. Apa yang dipakai ulang dari MVO (STB / office server)
+## 1. Fondasi yang diturunkan dari UI My Virtual Office (atribusi: THIRD_PARTY_NOTICES.md)
 
 | Subsystem | Lokasi di MVO | Nilai untuk kita |
 |---|---|---|

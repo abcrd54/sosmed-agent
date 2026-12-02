@@ -45,6 +45,9 @@ pub async fn save_config(
     headers: HeaderMap,
     body: axum::body::Bytes,
 ) -> Result<Response, ApiError> {
+    if body.len() > 2 * 1024 * 1024 {
+        return Err(ApiError::BadRequest("config kantor terlalu besar (maks 2MB)".into()));
+    }
     let cfg: serde_json::Value = serde_json::from_slice(&body)
         .map_err(|e| ApiError::BadRequest(format!("body bukan JSON valid: {e}")))?;
 
