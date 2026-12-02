@@ -139,12 +139,12 @@ TikTok Content Posting API. OAuth per akun. Butuh akun developer per platform (P
 | **1. Backend Rust skeleton** | `server/` axum + SQLite: auth multi-user (Argon2 + sesi + isolasi per user), schema social layer, CRUD accounts/content, calendar, affiliate shortlink + klik tracking, analytics summary, scheduler stub | ✅ smoke test lulus |
 | **2. Muse Work Channel** | Task API (list/create/claim/complete) + mirror brief/report ke `worker/inbox\|outbox/<user>/<task-id>/` + CLI `worker/scripts/task.py` | ✅ |
 | **3. Frontend MVP** | `web/` — login, dashboard, konten, kalender editorial, akun, affiliate (+konversi), tugas Muse | ✅ |
-| **4. Connector platform** | Meta Graph (IG/FB/Threads), YouTube, TikTok — OAuth, publish, insights | ⬜ **diserahkan ke Muse AI** (sesuai keputusan user) |
+| **4. Connector platform** | Meta Graph (IG/FB/Threads), YouTube, TikTok — OAuth, publish, insights | 🟡 **dieksekusi Muse AI** (BYO-Muse). Mulai: konektor Meta `worker/scripts/publish.py` (IG+FB, dry-run default) + brief publish ter-enrich (platform/akun/`content_id`/blok `MUSE-PUBLISH`); runbook `docs/CONNECTOR-META.md`. TikTok/YT/Threads menyusul |
 | **5. Scheduling & multi-akun** | Scheduler → task `publish` idempoten untuk Muse; konten `scheduled` → `publishing` → `published` via task complete | ✅ |
 | **6. Affiliate & analytics lengkap** | Shortlink + klik, konversi/komisi, stats per link, summary | ✅ (insights platform menyusul via Muse) |
 | **7. Platform lain** | TikTok, YouTube, FB, Threads | ⬜ Muse AI |
 | **8. Office canvas** | UI MVO utuh di `web/office/` (office canvas 2D/3D, editor, studio, office life) + endpoint protokol MVO: `/api/office-config` (rev + conflict), `/api/agents`, `/status` presence per user dari data nyata (tasks+content), `/vo-config`, `/api/license` | ✅ |
-| **9. Deploy hybrid** | Dockerfile musl ARM64 + compose (siap build); Tailscale STB ⇄ VM Muse; sinkronisasi worker | 🟡 siap diuji di STB |
+| **9. Deploy hybrid** | Dockerfile musl ARM64 + compose (siap build); Tailscale STB ⇄ VM Muse; sinkronisasi worker. Reachability Muse eksternal: Cloudflare Tunnel (`deploy/cloudflared/`) / VPS / Tailscale — `docs/REACHABILITY.md` | 🟡 siap diuji di STB |
 | **10. BYO-Muse connect** | Agent token per user (generate/revoke) + extractor `AgentOrUser` (Task API + assets), dashboard *Connect Muse*, `task.py` pakai `VO_TOKEN`, `docs/MUSE-CONNECT.md` | ✅ |
 | **11. Setup di dalam pixel** | Keputusan user: semua setup lewat pixel office, bukan dashboard terpisah. Overlay `web/office/sosmed/overlay.{js,css}` (namespace `sm*`) — launcher "Setup Sosmed" + panel akun/konten/kalender/affiliate/tugas/Connect Muse, konsumsi token `--vo-*`, tanpa menyentuh `game.js`. Dashboard `/app` jadi cadangan | 🟡 panel setup selesai; onboarding & login in-pixel menyusul |
 
