@@ -146,6 +146,7 @@ TikTok Content Posting API. OAuth per akun. Butuh akun developer per platform (P
 | **8. Office canvas** | UI MVO utuh di `web/office/` (office canvas 2D/3D, editor, studio, office life) + endpoint protokol MVO: `/api/office-config` (rev + conflict), `/api/agents`, `/status` presence per user dari data nyata (tasks+content), `/vo-config`, `/api/license` | ✅ |
 | **9. Deploy hybrid** | Dockerfile musl ARM64 + compose (siap build); Tailscale STB ⇄ VM Muse; sinkronisasi worker. Reachability Muse eksternal: Cloudflare Tunnel (`deploy/cloudflared/`) / VPS / Tailscale — `docs/REACHABILITY.md` | 🟡 siap diuji di STB |
 | **10. BYO-Muse connect** | Agent token per user (generate/revoke) + extractor `AgentOrUser` (Task API + assets), dashboard *Connect Muse*, `task.py` pakai `VO_TOKEN`, `docs/MUSE-CONNECT.md` | ✅ |
+| **11. Setup di dalam pixel** | Keputusan user: semua setup lewat pixel office, bukan dashboard terpisah. Overlay `web/office/sosmed/overlay.{js,css}` (namespace `sm*`) — launcher "Setup Sosmed" + panel akun/konten/kalender/affiliate/tugas/Connect Muse, konsumsi token `--vo-*`, tanpa menyentuh `game.js`. Dashboard `/app` jadi cadangan | 🟡 panel setup selesai; onboarding & login in-pixel menyusul |
 
 ## 4. Keputusan teknis
 

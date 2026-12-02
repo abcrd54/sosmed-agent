@@ -10,7 +10,10 @@ Arsitektur lengkap: `PLAN.md`.
 ```
 server/          Backend Rust (axum) — API, auth multi-user, scheduler, shortlink, katalog skill
 web/office/      Office canvas (adaptasi turunan My Virtual Office, AGPL — lihat THIRD_PARTY_NOTICES.md)
-web/app/         Dashboard admin (login, onboarding, konten, kalender, akun, affiliate, tugas Muse)
+web/office/sosmed/  Overlay setup in-office (KODE KITA, namespace sm*) — semua panel setup
+                 (akun/konten/kalender/affiliate/tugas/Connect Muse) di dalam pixel.
+                 Konsumsi token --vo-* (jangan hardcode warna); JANGAN edit game.js
+web/app/         Dashboard admin cadangan (login, onboarding, konten, kalender, akun, affiliate, tugas Muse)
 worker/          Kanal kerja Muse AI — per user: inbox/<user>/<task-id>/ → outbox/<user>/<task-id>/
 worker/skills/   Skill library (SKILL.md packs dari GitHub, MIT) — mapping template di manifest.json
 docs/            Dokumen keputusan & runbook
