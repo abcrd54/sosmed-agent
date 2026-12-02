@@ -8,9 +8,13 @@ Pemakaian:
   python worker/scripts/task.py complete --task-id <id> --status done [--result "teks"] [--result-file report.md]
 
 Konfigurasi lewat environment:
-  VO_URL   alamat server (default: http://localhost:8090)
-  VO_USER  username untuk login
-  VO_PASS  password untuk login
+  VO_URL    alamat server (default: http://localhost:8090)
+  VO_TOKEN  agent token Muse (disarankan) — dibuat user di dashboard
+            "Connect Muse". Dipakai sebagai `Authorization: Bearer <token>`.
+  VO_USER   username untuk login  (fallback kalau VO_TOKEN kosong)
+  VO_PASS   password untuk login  (fallback kalau VO_TOKEN kosong)
+
+Pakai VO_TOKEN kalau ada; kalau tidak, jatuh ke VO_USER/VO_PASS.
 
 Output stdout selalu JSON: {"ok": true, "result": ...} atau {"ok": false, "error": ...}.
 Exit code 0 = sukses, 1 = gagal. File hasil kerja taruh di
@@ -31,19 +35,24 @@ def _die(msg):
 
 
 class Api:
-    def __init__(self, base_url, username, password):
+    def __init__(self, base_url, token=None, username=None, password=None):
         self.base = base_url.rstrip("/")
+        self.token = token
         self.jar = http.cookiejar.CookieJar()
         self.opener = urllib.request.build_opener(
             urllib.request.HTTPCookieProcessor(self.jar)
         )
-        self._post("/api/auth/login", {"username": username, "password": password})
+        # Agent token (Bearer) = jalur utama Muse; kalau tidak ada, login cookie.
+        if not self.token:
+            self._post("/api/auth/login", {"username": username, "password": password})
 
     def _req(self, method, path, body=None):
         data = json.dumps(body).encode() if body is not None else None
+        headers = {"Content-Type": "application/json"}
+        if self.token:
+            headers["Authorization"] = f"Bearer {self.token}"
         req = urllib.request.Request(
-            self.base + path, data=data, method=method,
-            headers={"Content-Type": "application/json"},
+            self.base + path, data=data, method=method, headers=headers,
         )
         try:
             with self.opener.open(req, timeout=30) as resp:
@@ -103,12 +112,15 @@ def main():
     args = p.parse_args()
 
     url = os.environ.get("VO_URL", "http://localhost:8090")
+    token = os.environ.get("VO_TOKEN")
     user = os.environ.get("VO_USER")
     password = os.environ.get("VO_PASS")
-    if not user or not password:
-        _die("environment VO_USER dan VO_PASS wajib diisi")
-
-    api = Api(url, user, password)
+    if token:
+        api = Api(url, token=token)
+    elif user and password:
+        api = Api(url, username=user, password=password)
+    else:
+        _die("isi VO_TOKEN (disarankan) atau VO_USER + VO_PASS")
 
     if args.cmd == "list":
         out = api.list(args.status, args.kind)

@@ -59,7 +59,7 @@ $$("#nav button").forEach((btn) =>
 function loadPage(name) {
   const loaders = {
     dashboard: loadDashboard, konten: loadKonten, kalender: renderCalendar,
-    akun: loadAkun, affiliate: loadAffiliate, tugas: loadTugas,
+    akun: loadAkun, affiliate: loadAffiliate, tugas: loadTugas, connect: loadConnect,
   };
   loaders[name]?.().catch((e) => toast(e.message));
 }
@@ -333,6 +333,65 @@ $("#task-form").addEventListener("submit", async (e) => {
     e.target.reset();
     loadTugas();
   } catch (err) { toast(err.message); }
+});
+
+// ---------- Connect Muse (agent token) ----------
+function connectSnippet(token) {
+  const t = token || "<token-dari-tombol-generate>";
+  return [
+    `export VO_URL="${location.origin}"`,
+    `export VO_TOKEN="${t}"`,
+    ``,
+    `# contoh: lihat tugas pending, klaim, selesaikan`,
+    `python worker/scripts/task.py list --status pending`,
+    `python worker/scripts/task.py claim --task-id <id>`,
+    `python worker/scripts/task.py complete --task-id <id> --status done \\`,
+    `  --result-file worker/outbox/<user>/<id>/report.md`,
+  ].join("\n");
+}
+
+async function loadConnect() {
+  $("#connect-snippet").textContent = connectSnippet(null);
+  const tokens = await api("GET", "/api/agent-tokens");
+  $("#token-table").innerHTML = tokens.map((t) => {
+    const active = !t.revoked_at;
+    return `<tr>
+      <td>${esc(t.label || "—")}</td>
+      <td class="mono">${esc(t.prefix)}…</td>
+      <td>${fmtTs(t.created_at)}</td>
+      <td>${fmtTs(t.last_used_at)}</td>
+      <td>${active ? badge("done") : `<span class="badge err">dicabut</span>`}</td>
+      <td class="row">${active ? `<button class="btn small danger" data-revoke="${t.id}">Cabut</button>` : ""}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="6" class="muted">Belum ada token. Generate di atas.</td></tr>`;
+
+  $$("[data-revoke]").forEach((b) => b.addEventListener("click", async () => {
+    if (!confirm("Cabut token ini? Muse yang memakainya akan langsung kehilangan akses.")) return;
+    try {
+      await api("POST", `/api/agent-tokens/${b.dataset.revoke}/revoke`);
+      toast("Token dicabut", false);
+      loadConnect();
+    } catch (e) { toast(e.message); }
+  }));
+}
+
+$("#token-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const r = await api("POST", "/api/agent-tokens", { label: $("#tok-label").value.trim() });
+    $("#tok-value").value = r.token;
+    $("#token-new").hidden = false;
+    $("#connect-snippet").textContent = connectSnippet(r.token);
+    $("#tok-label").value = "";
+    toast("Token dibuat — salin sekarang, hanya muncul sekali", false);
+    loadConnect();
+  } catch (err) { toast(err.message); }
+});
+
+$("#tok-copy").addEventListener("click", async () => {
+  const v = $("#tok-value").value;
+  try { await navigator.clipboard.writeText(v); toast("Token disalin", false); }
+  catch { $("#tok-value").select(); document.execCommand("copy"); toast("Token disalin", false); }
 });
 
 // ---------- Init ----------

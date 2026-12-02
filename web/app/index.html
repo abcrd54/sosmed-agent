@@ -16,6 +16,7 @@
       <button data-page="akun">Akun</button>
       <button data-page="affiliate">Affiliate</button>
       <button data-page="tugas">Tugas Muse</button>
+      <button data-page="connect">Connect Muse</button>
     </nav>
     <div class="userchip">
       <span><b id="username">…</b> <span class="badge" id="role">…</span></span>
@@ -265,6 +266,50 @@
         <table>
           <thead><tr><th>Judul</th><th>Jenis</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead>
           <tbody id="task-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CONNECT MUSE -->
+    <section class="page" id="page-connect">
+      <h1>Connect Muse</h1>
+      <p class="muted">Hubungkan <b>Muse AI milikmu</b> (otak di VM + WhatsApp-mu sendiri)
+        ke kantor ini. Muse pakai <b>agent token</b> di bawah — bukan password-mu —
+        untuk mengambil tugas &amp; mengunggah hasil lewat Task API. Token bisa dicabut
+        kapan saja. Panduan lengkap: <span class="mono">docs/MUSE-CONNECT.md</span>.</p>
+
+      <div class="panel">
+        <h2>Buat agent token</h2>
+        <form class="grid" id="token-form">
+          <div style="grid-column:1/-1">
+            <label>Label (untuk mengingat token ini)</label>
+            <input id="tok-label" placeholder="mis. Muse VM utama" maxlength="64">
+          </div>
+          <div style="grid-column:1/-1">
+            <button class="btn" type="submit">Generate token</button>
+          </div>
+        </form>
+        <div id="token-new" hidden>
+          <p class="muted">Salin sekarang — token <b>hanya ditampilkan sekali</b> dan
+            tidak bisa dilihat lagi.</p>
+          <div class="row">
+            <input id="tok-value" class="mono" readonly style="flex:1">
+            <button class="btn secondary small" id="tok-copy" type="button">Salin</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Cara menghubungkan</h2>
+        <p class="muted">Di mesin Muse, set environment lalu jalankan <span class="mono">task.py</span>:</p>
+        <pre class="code" id="connect-snippet"></pre>
+      </div>
+
+      <div class="panel">
+        <h2>Token aktif</h2>
+        <table>
+          <thead><tr><th>Label</th><th>Prefix</th><th>Dibuat</th><th>Dipakai terakhir</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="token-table"></tbody>
         </table>
       </div>
     </section>

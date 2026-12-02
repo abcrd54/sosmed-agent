@@ -25,6 +25,28 @@ pub struct User {
     pub created_at: i64,
 }
 
+/// Metadata agent token (TANPA token mentah & TANPA hash) — aman dikembalikan API.
+#[derive(Debug, Clone, Serialize)]
+pub struct AgentToken {
+    pub id: String,
+    pub label: String,
+    pub prefix: String,
+    pub created_at: i64,
+    pub last_used_at: Option<i64>,
+    pub revoked_at: Option<i64>,
+}
+
+fn row_to_agent_token(row: &rusqlite::Row) -> rusqlite::Result<AgentToken> {
+    Ok(AgentToken {
+        id: row.get(0)?,
+        label: row.get(1)?,
+        prefix: row.get(2)?,
+        created_at: row.get(3)?,
+        last_used_at: row.get(4)?,
+        revoked_at: row.get(5)?,
+    })
+}
+
 fn row_to_user(row: &rusqlite::Row) -> rusqlite::Result<User> {
     Ok(User {
         id: row.get(0)?,
@@ -162,6 +184,96 @@ pub fn delete_session(conn: &Connection, token: &str) -> Result<(), ApiError> {
     Ok(())
 }
 
+// ---------- agent tokens (Muse connect) ----------
+
+/// Prefix token agar mudah dikenali & tidak tertukar dengan password.
+pub const AGENT_TOKEN_PREFIX: &str = "muse_";
+
+fn sha256_hex(input: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let digest = Sha256::digest(input.as_bytes());
+    digest.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Buat agent token baru untuk `user_id`. Mengembalikan (metadata, token mentah).
+/// Token mentah HANYA dikembalikan di sini — server menyimpan hash-nya saja.
+pub fn create_agent_token(
+    conn: &Connection,
+    user_id: &str,
+    label: &str,
+) -> Result<(AgentToken, String), ApiError> {
+    let raw = format!(
+        "{AGENT_TOKEN_PREFIX}{}{}",
+        uuid::Uuid::new_v4().simple(),
+        uuid::Uuid::new_v4().simple()
+    );
+    let id = uuid::Uuid::new_v4().to_string();
+    let hash = sha256_hex(&raw);
+    // Prefix tampil: "muse_" + 8 char pertama bagian acak.
+    let prefix: String = raw.chars().take(AGENT_TOKEN_PREFIX.len() + 8).collect();
+    let ts = now();
+    conn.execute(
+        "INSERT INTO agent_tokens (id, user_id, token_hash, prefix, label, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        params![id, user_id, hash, prefix, label, ts],
+    )?;
+    let meta = AgentToken {
+        id,
+        label: label.to_string(),
+        prefix,
+        created_at: ts,
+        last_used_at: None,
+        revoked_at: None,
+    };
+    Ok((meta, raw))
+}
+
+pub fn list_agent_tokens(conn: &Connection, user_id: &str) -> rusqlite::Result<Vec<AgentToken>> {
+    let mut stmt = conn.prepare(
+        "SELECT id, label, prefix, created_at, last_used_at, revoked_at
+         FROM agent_tokens WHERE user_id = ?1 ORDER BY created_at DESC",
+    )?;
+    let rows = stmt.query_map(params![user_id], row_to_agent_token)?;
+    rows.collect()
+}
+
+/// Cabut token milik `user_id`. True kalau ada & aktif sebelumnya.
+pub fn revoke_agent_token(
+    conn: &Connection,
+    user_id: &str,
+    id: &str,
+) -> rusqlite::Result<bool> {
+    let affected = conn.execute(
+        "UPDATE agent_tokens SET revoked_at = ?1
+         WHERE id = ?2 AND user_id = ?3 AND revoked_at IS NULL",
+        params![now(), id, user_id],
+    )?;
+    Ok(affected > 0)
+}
+
+/// Verifikasi token mentah → user pemilik (hanya token aktif/belum dicabut).
+/// Memperbarui `last_used_at` bila cocok.
+pub fn agent_token_user(conn: &Connection, raw: &str) -> Option<User> {
+    if !raw.starts_with(AGENT_TOKEN_PREFIX) {
+        return None;
+    }
+    let hash = sha256_hex(raw);
+    let user_id: String = conn
+        .query_row(
+            "SELECT user_id FROM agent_tokens WHERE token_hash = ?1 AND revoked_at IS NULL",
+            params![hash],
+            |r| r.get(0),
+        )
+        .optional()
+        .ok()
+        .flatten()?;
+    let _ = conn.execute(
+        "UPDATE agent_tokens SET last_used_at = ?1 WHERE token_hash = ?2",
+        params![now(), hash],
+    );
+    get_user(conn, &user_id).ok().flatten()
+}
+
 // ---------- cookie helpers ----------
 
 pub fn cookie_value<'a>(headers: &'a HeaderMap, name: &str) -> Option<&'a str> {
@@ -275,5 +387,52 @@ impl FromRequestParts<AppState> for AuthUser {
         let user = session_user(&db, &token)
             .ok_or_else(|| ApiError::Unauthorized("sesi tidak valid atau kedaluwarsa".into()))?;
         Ok(AuthUser(user))
+    }
+}
+
+/// Mengambil token Bearer dari header `Authorization: Bearer <token>`
+/// atau header `X-Agent-Token: <token>`.
+fn bearer_token(headers: &HeaderMap) -> Option<String> {
+    if let Some(v) = headers
+        .get(axum::http::header::AUTHORIZATION)
+        .and_then(|v| v.to_str().ok())
+        && let Some(rest) = v.strip_prefix("Bearer ").or_else(|| v.strip_prefix("bearer "))
+    {
+        return Some(rest.trim().to_string());
+    }
+    headers
+        .get("x-agent-token")
+        .and_then(|v| v.to_str().ok())
+        .map(|s| s.trim().to_string())
+}
+
+/// Principal untuk endpoint yang boleh diakses Muse: menerima sesi cookie (user di
+/// browser) ATAU agent token (Muse AI). Dipakai di Task API + assets — BUKAN di
+/// endpoint sensitif (manajemen token, akun, dll) yang tetap cookie-only (`AuthUser`).
+pub struct AgentOrUser(pub User);
+
+impl FromRequestParts<AppState> for AgentOrUser {
+    type Rejection = ApiError;
+
+    async fn from_request_parts(
+        parts: &mut Parts,
+        state: &AppState,
+    ) -> Result<Self, Self::Rejection> {
+        let db = state.db();
+        // 1) Agent token (Muse) lebih dulu — jalur utama otomasi.
+        if let Some(raw) = bearer_token(&parts.headers)
+            && let Some(user) = agent_token_user(&db, &raw)
+        {
+            return Ok(AgentOrUser(user));
+        }
+        // 2) Sesi cookie (user di browser).
+        if let Some(token) = cookie_value(&parts.headers, SESSION_COOKIE)
+            && let Some(user) = session_user(&db, token)
+        {
+            return Ok(AgentOrUser(user));
+        }
+        Err(ApiError::Unauthorized(
+            "butuh sesi login atau agent token yang valid".into(),
+        ))
     }
 }
