@@ -17353,7 +17353,8 @@ function _runAgentCharacterAction(agent, action) {
 // they are never mislabelled as OpenClaw.
 var PROVIDER_KIND_LABELS = {
     'openclaw': 'OpenClaw', 'hermes': 'Hermes', 'codex': 'Codex CLI', 'claude-code': 'Claude Code',
-    'opencode': 'OpenCode', 'antigravity': 'Antigravity', 'acp': 'ACP', 'builtin': 'Built-in', 'built-in': 'Built-in'
+    'opencode': 'OpenCode', 'antigravity': 'Antigravity', 'acp': 'ACP', 'builtin': 'Built-in', 'built-in': 'Built-in',
+    'office-agent': 'Office Agent'
 };
 function _providerKindDisplay(providerKind, agent) {
     var kind = String(providerKind || 'openclaw').toLowerCase();

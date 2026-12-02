@@ -157,3 +157,118 @@ pub async fn login_page(State(state): State<AppState>) -> Result<Response, ApiEr
     resp.headers_mut().insert(CONTENT_TYPE, HeaderValue::from_static("text/html; charset=utf-8"));
     Ok(resp)
 }
+
+// ---------- stub pendukung UI MVO ----------
+
+/// `/gateway-info` — tidak ada gateway OpenClaw; field opsional semua.
+pub async fn gateway_info() -> Result<Response, ApiError> {
+    json_response(&json!({}))
+}
+
+/// `/agents-list` — roster untuk jendela chat & sidebar.
+pub async fn agents_list(AuthUser(_user): AuthUser) -> Result<Response, ApiError> {
+    json_response(&office::roster())
+}
+
+/// `/api/agent-chat/can` — manifest capability chat per agent.
+/// Belum ada provider chat (agent kerja via Muse/worker) → chat di-gate dengan alasan.
+pub async fn agent_chat_can(Query(_q): Query<CanQuery>) -> Result<Response, ApiError> {
+    json_response(&json!({
+        "ok": false,
+        "reason": "Chat belum tersambung ke provider agent — kerja agent via Muse (worker/)",
+    }))
+}
+
+#[derive(Deserialize)]
+pub struct CanQuery {
+    #[allow(dead_code)]
+    pub agent: Option<String>,
+}
+
+/// `/api/office/chat-sessions` — daftar sesi chat (belum ada provider).
+pub async fn chat_sessions_list(Query(_q): Query<ChatSessionsQuery>) -> Result<Response, ApiError> {
+    json_response(&json!({ "ok": true, "sessions": [] }))
+}
+
+#[derive(Deserialize)]
+pub struct ChatSessionsQuery {
+    #[serde(rename = "agentId")]
+    #[allow(dead_code)]
+    pub agent_id: Option<String>,
+    #[allow(dead_code)]
+    pub limit: Option<u32>,
+}
+
+/// POST create/switch/delete sesi chat — tampilkan pesan graceful di UI.
+pub async fn chat_sessions_noop() -> Result<Response, ApiError> {
+    json_response(&json!({
+        "ok": false,
+        "error": "Chat belum tersambung ke provider agent",
+    }))
+}
+
+/// `/api/access/status` — status passcode untuk panel settings (vo-auth.js).
+pub async fn access_status() -> Result<Response, ApiError> {
+    json_response(&json!({
+        "protected": false,
+        "authenticated": true,
+        "viaLoopback": true,
+        "canManage": true,
+    }))
+}
+
+/// 204 untuk endpoint dekoratif yang belum diimplementasi — tanpa noise 404
+/// di console, dan semua konsumennya sudah tolerant terhadap body kosong.
+pub async fn no_content() -> StatusCode {
+    StatusCode::NO_CONTENT
+}
+
+/// JSON kosong `{}` untuk endpoint yang mengharapkan objek JSON.
+pub async fn empty_json() -> Result<Response, ApiError> {
+    json_response(&json!({}))
+}
+
+/// `/api/meetings/active` + `/api/meetings/history` (dashboard rapat).
+pub async fn meetings_active() -> Result<Response, ApiError> {
+    json_response(&json!({ "meetings": [] }))
+}
+
+pub async fn meetings_history() -> Result<Response, ApiError> {
+    json_response(&json!({ "history": [] }))
+}
+
+/// `/browser-status` — fitur browser agent (mati; tombol disembunyikan).
+pub async fn browser_status() -> Result<Response, ApiError> {
+    json_response(&json!({ "enabled": false, "cdpAvailable": false }))
+}
+
+/// `/sms-status` — panel SMS (mati).
+pub async fn sms_status() -> Result<Response, ApiError> {
+    json_response(&json!({ "enabled": false, "configured": false }))
+}
+
+/// `/api/previews` — preview bubbles (belum ada konten).
+pub async fn previews() -> Result<Response, ApiError> {
+    json_response(&json!({ "ok": true, "previews": [], "cursor": 0 }))
+}
+
+/// `/api/projects*` — papan project (belum ada penyimpanan server).
+pub async fn projects_empty() -> Result<Response, ApiError> {
+    json_response(&json!({ "ok": true, "projects": [] }))
+}
+
+pub async fn project_templates_empty() -> Result<Response, ApiError> {
+    json_response(&json!({ "ok": true, "templates": [] }))
+}
+
+pub async fn project_scores_empty() -> Result<Response, ApiError> {
+    json_response(&json!({ "ok": true, "scores": [] }))
+}
+
+/// Tulis project/task belum didukung — balas graceful, jangan 404.
+pub async fn project_write_noop() -> Result<Response, ApiError> {
+    json_response(&json!({
+        "ok": false,
+        "error": "Penyimpanan project belum aktif di server",
+    }))
+}

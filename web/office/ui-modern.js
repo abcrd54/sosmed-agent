@@ -2253,7 +2253,7 @@
 
     function providerLabel(agent) {
         var kind = String(agent.providerKind || 'openclaw').toLowerCase();
-        return { hermes: 'Hermes', codex: 'Codex', 'claude-code': 'Claude Code', opencode: 'OpenCode', antigravity: 'Antigravity', builtin: 'Built-in' }[kind] || 'OpenClaw';
+        return { hermes: 'Hermes', codex: 'Codex', 'claude-code': 'Claude Code', opencode: 'OpenCode', antigravity: 'Antigravity', builtin: 'Built-in', 'office-agent': 'Office Agent' }[kind] || 'OpenClaw';
     }
 
     // OpenClaw's connection while it is not connected (waiting for approval, offline, needs attention) is said in the

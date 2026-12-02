@@ -18,6 +18,39 @@ pub fn router() -> Router<AppState> {
         .route("/office-config", get(super::office::get_config).post(super::office::save_config))
         .route("/agents", get(super::office::get_roster))
         .route("/license", get(super::office::license))
+        .route("/agent-chat/can", get(super::office::agent_chat_can))
+        .route("/access/status", get(super::office::access_status))
+        .route("/meetings/active", get(super::office::meetings_active))
+        .route("/meetings/history", get(super::office::meetings_history))
+        .route("/previews", get(super::office::previews))
+        .nest("/projects", projects_router())
+        .route("/office/chat-sessions", get(super::office::chat_sessions_list))
+        .route(
+            "/office/chat-sessions/create",
+            get(super::office::chat_sessions_noop).post(super::office::chat_sessions_noop),
+        )
+        .route(
+            "/office/chat-sessions/switch",
+            get(super::office::chat_sessions_noop).post(super::office::chat_sessions_noop),
+        )
+        .route(
+            "/office/chat-sessions/delete",
+            get(super::office::chat_sessions_noop).post(super::office::chat_sessions_noop),
+        )
+        // Stub dekoratif 204 (tanpa noise 404 di console)
+        .route("/openclaw/leftovers", get(super::office::no_content))
+        .route("/version/updates", get(super::office::no_content))
+        .route("/version/notes", get(super::office::no_content))
+        .route("/version", get(super::office::no_content))
+        .route("/office-life/state", get(super::office::no_content))
+        .route("/office-life/stream", get(super::office::no_content))
+        .route("/office/provider-layer", get(super::office::empty_json))
+        .route("/agent-providers", get(super::office::no_content))
+        .route("/agent-platforms", get(super::office::no_content))
+        .route("/session-activity", get(super::office::no_content))
+        .route("/hermes/approval/pending", get(super::office::no_content))
+        .route("/codex/approval/pending", get(super::office::no_content))
+        .route("/claude-code/approval/pending", get(super::office::no_content))
         .route("/accounts", get(list_accounts).post(create_account))
         .route(
             "/accounts/{id}",
@@ -30,6 +63,16 @@ pub fn router() -> Router<AppState> {
         .route("/affiliate/links/{id}/stats", get(link_stats))
         .route("/conversions", get(list_conversions).post(create_conversion))
         .route("/analytics/summary", get(summary))
+}
+
+// ---------- router project (papan board; storage server menyusul) ----------
+
+fn projects_router() -> Router<AppState> {
+    Router::new()
+        .route("/", get(super::office::projects_empty))
+        .route("/scores", get(super::office::project_scores_empty))
+        .route("/templates", get(super::office::project_templates_empty))
+        .fallback(super::office::project_write_noop)
 }
 
 // ---------- accounts ----------
