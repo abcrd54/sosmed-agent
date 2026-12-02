@@ -1,0 +1,75 @@
+/* Pixel theme untuk halaman auth (login & onboarding) — selaras kantor pixel.
+   Dimuat SETELAH style.css: memetakan variabel style.css ke token office
+   (--vo-*) + pixel font (Press Start 2P) + tepi keras. Butuh /ui-tokens.css
+   dimuat lebih dulu (font + token). */
+:root {
+  --bg: var(--vo-surface-0, #070b13);
+  --panel: var(--vo-surface-2, #131c2c);
+  --panel2: var(--vo-surface-3, #1b2638);
+  --line: var(--vo-border-subtle, #243247);
+  --text: var(--vo-text-1, #f3f6fb);
+  --muted: var(--vo-text-3, #8d9ab0);
+  --accent: var(--vo-accent, #f5c84c);
+  --accent2: var(--vo-accent-2, #60a5fa);
+  --ok: var(--vo-success, #4ade80);
+  --warn: var(--vo-warning, #fbbf24);
+  --err: var(--vo-danger, #fb7185);
+  --radius: var(--vo-radius-md, 12px);
+}
+
+body {
+  font-family: var(--vo-font-ui, "Inter", system-ui, sans-serif);
+  background:
+    linear-gradient(rgba(7, 11, 19, .84), rgba(7, 11, 19, .93)),
+    url("/login-backdrop.jpg") center / cover fixed no-repeat,
+    var(--bg);
+}
+
+/* Judul & brand = pixel font (Press Start 2P besar → kecilkan) */
+h1, h2, h3 {
+  font-family: var(--vo-font-pixel, "Press Start 2P", ui-monospace, monospace);
+  letter-spacing: .03em; line-height: 1.55;
+}
+h1 { font-size: .98rem; }
+
+/* Kartu: tepi 2px kuat + bayangan pixel (offset keras) */
+.card {
+  border: 2px solid var(--vo-border-strong, #5b6f8c);
+  border-radius: var(--vo-radius-md, 12px);
+  box-shadow: var(--vo-shadow-pixel, 2px 2px 0 rgba(0, 0, 0, .35)),
+              var(--vo-shadow-3, 0 24px 64px rgba(0, 0, 0, .5));
+}
+
+label { font-family: var(--vo-font-ui, "Inter", sans-serif); }
+input, select, textarea {
+  border-width: 2px; border-radius: var(--vo-radius-xs, 4px);
+  font-family: var(--vo-font-ui, "Inter", sans-serif);
+}
+input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--accent); }
+
+/* Tombol pixel: font pixel, aksen + tinta aksen, tepi & bayangan keras, efek ditekan */
+button.btn {
+  font-family: var(--vo-font-pixel, "Press Start 2P", monospace);
+  font-size: .62rem; letter-spacing: .03em; line-height: 1.5;
+  color: var(--vo-accent-ink, #1a1405);
+  border: 2px solid var(--vo-accent-ink, #1a1405);
+  border-radius: var(--vo-radius-xs, 4px);
+  box-shadow: var(--vo-shadow-pixel, 2px 2px 0 rgba(0, 0, 0, .35));
+  padding: .62rem 1rem;
+}
+button.btn:hover { filter: brightness(1.06); }
+button.btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(0, 0, 0, .3); }
+button.btn.secondary {
+  color: var(--text); border-color: var(--vo-border-strong, #5b6f8c);
+  box-shadow: var(--vo-shadow-pixel, 2px 2px 0 rgba(0, 0, 0, .35));
+}
+button.btn.small { font-size: .55rem; padding: .4rem .7rem; }
+
+/* Toast pixel */
+#toast {
+  font-family: var(--vo-font-pixel, "Press Start 2P", monospace);
+  font-size: .62rem; line-height: 1.5;
+  border-width: 2px; border-radius: var(--vo-radius-xs, 4px);
+}
+
+hr.sep { border-top: 2px solid var(--line); }
