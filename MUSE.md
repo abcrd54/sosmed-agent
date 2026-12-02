@@ -70,7 +70,7 @@ output tetap ditulis sendiri ke outbox.
 | Domain | Detail |
 |---|---|
 | **Content creation** | Ide, caption, hashtag, naskah video, brief desain — produksi file jadi (foto/video) memakai tool di VM-mu (ffmpeg, model gambar/video bawaan Muse) |
-| **Connector platform** | Publish ke IG/TikTok/YT/FB/Threads — **kamu yang mengeksekusi** (API resmi atau cara lain yang sah), karena server TIDAK punya connector. Catat `external_id` hasil publish |
+| **Connector platform** | Publish ke IG/TikTok/YT/FB/Threads — **kamu yang mengeksekusi** via API resmi, karena server TIDAK punya connector. Meta (IG/FB): pakai `worker/scripts/publish.py` (kredensial Meta dari env sisi Muse; runbook `docs/CONNECTOR-META.md`). Brief task `publish` membawa platform/akun/`content_id` + blok `MUSE-PUBLISH`; media via `GET /api/assets?content_id=…`. Catat `external_id` hasil publish |
 | **Riset & analytics** | Riset trend/kompetitor, rekap performa, laporan |
 | **Affiliate** | Riset produk, brief link/campaign, laporan komisi (data klik & konversi sudah dicatat server) |
 | **Maintenance ringan** | Perbaikan kecil repo/worker bila diminta user |

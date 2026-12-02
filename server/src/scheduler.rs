@@ -37,17 +37,42 @@ async fn tick(state: &AppState) -> anyhow::Result<()> {
             let Some(user) = crate::auth::get_user(&db, &item.user_id)? else {
                 continue;
             };
+            // Akun tujuan (platform + handle) tidak bisa dibaca Muse lewat agent
+            // token (`/api/accounts` khusus sesi browser), jadi disertakan di brief.
+            let (platform, handle) = match crate::social::get_account(&db, &item.user_id, &item.account_id)? {
+                Some(a) => (a.platform, a.handle),
+                None => ("(akun tidak ditemukan)".to_string(), String::new()),
+            };
+            // Blok JSON machine-readable untuk tooling Muse (mis. worker/scripts/publish.py).
+            // Caption/hashtags ter-escape JSON sehingga aman walau multi-baris.
+            let payload = serde_json::json!({
+                "content_id": item.id,
+                "platform": platform,
+                "handle": handle,
+                "caption": item.caption,
+                "hashtags": item.hashtags,
+                "scheduled_at": item.scheduled_at,
+            });
             let brief = format!(
-                "Publish konten ini ke platform sosmed (API resmi / sesuai kesepakatan).\n\n\
-                 - judul: {title}\n- kind: {kind}\n- caption: {caption}\n- hashtags: {tags}\n\
-                 - jadwal: {sched}\n\n\
+                "Publish konten ini ke platform sosmed lewat API resmi (kredensial konektor \
+                 ada di sisi Muse-mu, bukan di server).\n\n\
+                 - platform: {platform}\n- akun: {handle}\n- judul: {title}\n- kind: {kind}\n\
+                 - caption: {caption}\n- hashtags: {tags}\n- jadwal: {sched}\n\
+                 - content_id: {cid}\n\
+                 - media: daftar lewat `GET /api/assets?content_id={cid}`, unduh tiap \
+                 `GET /api/assets/<id>` (agent token berlaku di endpoint ini).\n\n\
                  Setelah terbit, selesaikan task dengan result JSON berisi external_id post:\n\
-                 `{{\"external_id\": \"...\"}}`. Kalau tidak bisa publish, tandai `failed` dengan alasannya.",
+                 `{{\"external_id\": \"...\"}}`. Kalau tidak bisa publish, tandai `failed` dengan alasannya.\n\n\
+                 <!--MUSE-PUBLISH\n{payload}\n-->",
+                platform = platform,
+                handle = handle,
                 title = item.title,
                 kind = item.kind,
                 caption = item.caption,
                 tags = item.hashtags,
                 sched = item.scheduled_at.unwrap_or(0),
+                cid = item.id,
+                payload = payload,
             );
             let input = crate::tasks::TaskInput {
                 kind: Some("publish".into()),

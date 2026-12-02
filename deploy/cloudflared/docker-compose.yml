@@ -1,0 +1,14 @@
+# Cloudflare Tunnel untuk sosmed-agent — ekspos server ke publik via HTTPS
+# tanpa IP publik / buka port (cocok untuk STB di balik NAT).
+# Lihat docs/REACHABILITY.md. Isi TUNNEL_TOKEN di .env (copy dari .env.example).
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:2025.8.1
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN:?set TUNNEL_TOKEN di .env}
+    # Jika server berjalan di host (bukan container jaringan sama), hostname
+    # tunnel di dashboard Cloudflare mengarah ke http://host.docker.internal:8090.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
