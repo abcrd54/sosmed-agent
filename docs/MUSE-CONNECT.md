@@ -34,8 +34,9 @@ tiap user menyediakan Muse-nya sendiri sebagai otak slot-nya.
 
 ## 2. Dapatkan agent token (dilakukan USER di browser)
 
-1. Login ke dashboard: `<VO_URL>/app/` (mis. `http://localhost:8090/app/`).
-2. Buka tab **Connect Muse**.
+1. Buka kantor: `<VO_URL>` (mis. `http://localhost:8090`) dan login.
+2. Klik **"⚙ Setup Sosmed"** di bawah layar → panel **Connect Muse**.
+   (Alternatif: dashboard cadangan `<VO_URL>/app/` → tab *Connect Muse*.)
 3. Isi label (mis. "Muse VM utama") → **Generate token**.
 4. **Salin token sekarang** (format `muse_…`) — hanya tampil sekali.
 5. Serahkan token + `VO_URL` ke Muse lewat kanal aman (bukan grup publik).

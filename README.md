@@ -22,8 +22,9 @@ Office Agent menggabungkan tiga hal:
 
 1. **Kantor pixel 2D/3D** — agent duduk di meja, bekerja, dan menampilkan
    aktivitas nyata mereka secara live
-2. **Dashboard manajemen** — konten, kalender editorial, akun sosmed,
-   affiliate, dan analytics per user
+2. **Setup di dalam pixel** — semua pengelolaan (akun, konten, kalender,
+   affiliate, tugas Muse, Connect Muse) lewat panel **"⚙ Setup Sosmed"** di
+   dalam kantor pixel. Dashboard terpisah (`/app`) tetap ada sebagai cadangan
 3. **Muse AI sebagai core engine** — semua kerja kreatif (content creation,
    riset, publish, laporan) dikerjakan Muse AI lewat [channel worker](MUSE.md)
 
@@ -36,6 +37,7 @@ Office Agent menggabungkan tiga hal:
 | Fitur | Detail |
 |---|---|
 | 🎨 **Kantor pixel 2D/3D** | Office canvas, editor kantor, Agent Studio, mode 3D sprite-stacking, office life |
+| ⚙️ **Setup di dalam pixel** | Semua setup jadi panel in-office (overlay) — akun, konten, kalender, affiliate, tugas Muse, Connect Muse — tanpa keluar dari kantor |
 | 👥 **Multi-user** | Isolasi penuh per user — akun, konten, affiliate, kantor masing-masing |
 | 📋 **Template onboarding** | Brand Management / Affiliate Marketing / Content Creator — agent role & skill disesuaikan otomatis |
 | 📚 **Skill library** | 165 skill packs (SKILL.md) — sosmed, marketing, dokumen, desain |
@@ -82,8 +84,9 @@ cd sosmed-agent/server
 cargo run
 ```
 
-- 🏢 **Kantor:** http://localhost:8090
-- 📊 **Dashboard:** http://localhost:8090/app/
+- 🏢 **Kantor (utama):** http://localhost:8090 — klik **"⚙ Setup Sosmed"** di
+  bawah layar untuk semua pengelolaan di dalam pixel
+- 📊 **Dashboard (cadangan):** http://localhost:8090/app/
 
 Daftar akun pertama → otomatis jadi **owner** → pilih template onboarding.
 
