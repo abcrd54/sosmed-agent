@@ -28,8 +28,8 @@ Platform (STB, server Rust) ──────────────┘
 
 1. **Terima brief** — cek `worker/inbox/<user>/<task-id>/brief.md`, atau
    daftar task lewat CLI. **Autentikasi pakai agent token** (`VO_TOKEN`,
-   dibuat user di dashboard → tab *Connect Muse*; cara lengkap:
-   `docs/MUSE-CONNECT.md`):
+   dibuat user di kantor pixel lewat *Setup Sosmed → Connect Muse* (atau
+   dashboard cadangan `/app`); cara lengkap: `docs/MUSE-CONNECT.md`):
    ```bash
    VO_URL=<alamat server> VO_TOKEN=<agent-token muse_…> \
      python worker/scripts/task.py list --status pending
