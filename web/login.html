@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk — Office Agent</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="card auth-card">
+      <h1>Office <span style="color:var(--accent)">Agent</span></h1>
+      <p class="muted" id="mode-hint">Masuk ke akun Anda.</p>
+      <form id="auth-form">
+        <div>
+          <label for="username">Username</label>
+          <input id="username" name="username" autocomplete="username" required minlength="3" maxlength="32">
+        </div>
+        <div>
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required minlength="8">
+        </div>
+        <button class="btn" type="submit" id="submit-btn">Masuk</button>
+      </form>
+      <hr class="sep">
+      <div class="row">
+        <span class="muted" id="toggle-hint">Belum punya akun?</span>
+        <button class="btn secondary small" id="toggle-btn" type="button">Daftar</button>
+      </div>
+      <p class="muted" style="font-size:.78rem" id="owner-hint" hidden>
+        User pertama yang terdaftar menjadi <b>owner</b> (admin instalasi).
+      </p>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <script>
+    let mode = "login";
+    const $ = (s) => document.querySelector(s);
+    const toast = (msg, isErr = true) => {
+      const t = $("#toast");
+      t.textContent = msg;
+      t.className = isErr ? "err" : "";
+      t.style.display = "block";
+      setTimeout(() => (t.style.display = "none"), 4200);
+    };
+
+    $("#toggle-btn").addEventListener("click", () => {
+      mode = mode === "login" ? "register" : "login";
+      $("#submit-btn").textContent = mode === "login" ? "Masuk" : "Daftar";
+      $("#mode-hint").textContent =
+        mode === "login" ? "Masuk ke akun Anda." : "Buat akun baru.";
+      $("#toggle-hint").textContent =
+        mode === "login" ? "Belum punya akun?" : "Sudah punya akun?";
+      $("#toggle-btn").textContent = mode === "login" ? "Daftar" : "Masuk";
+      $("#owner-hint").hidden = mode === "login";
+    });
+
+    $("#auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const body = {
+        username: $("#username").value.trim(),
+        password: $("#password").value,
+      };
+      try {
+        const r = await fetch(`/api/auth/${mode}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await r.json();
+        if (!data.ok) throw new Error(data.error || "gagal");
+        location.href = "/";
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+
+    // Sudah login? langsung ke aplikasi
+    fetch("/api/auth/me").then((r) => {
+      if (r.ok) location.href = "/";
+    });
+  </script>
+</body>
+</html>

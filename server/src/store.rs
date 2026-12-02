@@ -18,6 +18,13 @@ pub fn open(db_path: &Path) -> Result<Connection> {
     Ok(conn)
 }
 
+/// Migrasi tertanam di binary (bekerja di Docker tanpa file terpisah).
+/// Tambah migrasi baru = buat file SQL + daftarkan di sini (lihat AGENTS.md).
+const MIGRATIONS: &[(&str, &str)] = &[
+    ("0001_social.sql", include_str!("../migrations/0001_social.sql")),
+    ("0002_tasks.sql", include_str!("../migrations/0002_tasks.sql")),
+];
+
 fn migrate(conn: &Connection) -> Result<()> {
     conn.execute_batch(
         "CREATE TABLE IF NOT EXISTS _migrations (
@@ -26,28 +33,17 @@ fn migrate(conn: &Connection) -> Result<()> {
         );",
     )?;
 
-    let migrations_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations");
-    let mut names: Vec<String> = std::fs::read_dir(&migrations_dir)
-        .with_context(|| format!("membaca {}", migrations_dir.display()))?
-        .filter_map(|e| e.ok())
-        .map(|e| e.file_name().to_string_lossy().into_owned())
-        .filter(|n| n.ends_with(".sql"))
-        .collect();
-    names.sort();
-
-    for name in names {
+    for (name, sql) in MIGRATIONS {
         let done: i64 = conn.query_row(
             "SELECT COUNT(*) FROM _migrations WHERE name = ?1",
-            [&name],
+            [name],
             |row| row.get(0),
         )?;
         if done > 0 {
             continue;
         }
-        let sql = std::fs::read_to_string(migrations_dir.join(&name))
-            .with_context(|| format!("membaca migrasi {name}"))?;
         let tx = conn.unchecked_transaction()?;
-        tx.execute_batch(&sql)
+        tx.execute_batch(sql)
             .with_context(|| format!("menjalankan migrasi {name}"))?;
         tx.execute(
             "INSERT INTO _migrations (name, applied_at) VALUES (?1, ?2)",

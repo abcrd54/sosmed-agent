@@ -129,14 +129,14 @@ TikTok Content Posting API. OAuth per akun. Butuh akun developer per platform (P
 |---|---|---|
 | **0. Fondasi** | Copy MVO ke `reference/mvo`, restrukturisasi repo, dokumentasi AGENTS.md/README | ✅ |
 | **1. Backend Rust skeleton** | `server/` axum + SQLite: auth multi-user (Argon2 + sesi + isolasi per user), schema social layer, CRUD accounts/content, calendar, affiliate shortlink + klik tracking, analytics summary, scheduler stub | ✅ smoke test lulus |
-| **2. Muse Work Channel** | Struktur `worker/`, konvensi inbox/outbox, template brief | 🟡 template ada, pipeline menyusul |
-| **3. Frontend MVP** | `web/` — halaman dashboard, content calendar, accounts (adaptasi UI chrome MVO) | ⬜ |
-| **4. 1 platform penuh** | Connector Instagram (Meta Graph): OAuth, draft, schedule, publish, insights | ⬜ |
-| **5. Scheduling & multi-akun** | Eksekusi scheduler → connector, auto-publish, multi-brand | ⬜ |
-| **6. Affiliate & analytics lengkap** | Konversi/komisi, pull insights platform, dashboard | ⬜ |
-| **7. Platform lain** | TikTok, YouTube, FB, Threads | ⬜ |
-| **8. Office canvas** | Port renderer kantor MVO + presence/status agent | ⬜ |
-| **9. Deploy hybrid** | Binary musl ARM64 → Docker STB; Tailscale STB ⇄ VM Muse; sinkronisasi worker | ⬜ |
+| **2. Muse Work Channel** | Task API (list/create/claim/complete) + mirror brief/report ke `worker/inbox\|outbox/<user>/<task-id>/` + CLI `worker/scripts/task.py` | ✅ |
+| **3. Frontend MVP** | `web/` — login, dashboard, konten, kalender editorial, akun, affiliate (+konversi), tugas Muse | ✅ |
+| **4. Connector platform** | Meta Graph (IG/FB/Threads), YouTube, TikTok — OAuth, publish, insights | ⬜ **diserahkan ke Muse AI** (sesuai keputusan user) |
+| **5. Scheduling & multi-akun** | Scheduler → task `publish` idempoten untuk Muse; konten `scheduled` → `publishing` → `published` via task complete | ✅ |
+| **6. Affiliate & analytics lengkap** | Shortlink + klik, konversi/komisi, stats per link, summary | ✅ (insights platform menyusul via Muse) |
+| **7. Platform lain** | TikTok, YouTube, FB, Threads | ⬜ Muse AI |
+| **8. Office canvas** | Port renderer kantor MVO + presence/status agent per user | ⬜ menyusul |
+| **9. Deploy hybrid** | Dockerfile musl ARM64 + compose (siap build); Tailscale STB ⇄ VM Muse; sinkronisasi worker | 🟡 siap diuji di STB |
 
 ## 4. Keputusan teknis
 

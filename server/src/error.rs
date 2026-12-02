@@ -4,6 +4,7 @@ use axum::Json;
 use serde_json::json;
 
 /// Error API — selalu berbentuk `{"ok":false,"error":"..."}` (lihat AGENTS.md).
+#[derive(Debug)]
 pub enum ApiError {
     Unauthorized(String),
     NotFound(String),

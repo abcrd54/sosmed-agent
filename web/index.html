@@ -4,19 +4,267 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Office Agent</title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #14161c; color: #e8e8ec; display: grid; place-items: center; min-height: 100vh; margin: 0; }
-    .card { text-align: center; padding: 2rem 3rem; background: #1d2029; border-radius: 12px; }
-    h1 { margin: 0 0 .5rem; font-size: 1.6rem; }
-    p { margin: .25rem 0; color: #9aa0b0; }
-    code { background: #262a36; padding: .15rem .45rem; border-radius: 6px; }
-  </style>
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="card">
-    <h1>Office Agent</h1>
-    <p>Backend Rust aktif. Frontend office menyusul.</p>
-    <p>Health check: <code>GET /health</code> &middot; API: <code>/api/*</code></p>
-  </div>
+  <header class="topbar">
+    <div class="brand">Office <span>Agent</span></div>
+    <nav id="nav">
+      <button data-page="dashboard" class="active">Dashboard</button>
+      <button data-page="konten">Konten</button>
+      <button data-page="kalender">Kalender</button>
+      <button data-page="akun">Akun</button>
+      <button data-page="affiliate">Affiliate</button>
+      <button data-page="tugas">Tugas Muse</button>
+    </nav>
+    <div class="userchip">
+      <span><b id="username">…</b> <span class="badge" id="role">…</span></span>
+      <button class="btn secondary small" id="logout">Keluar</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+      <h1>Dashboard</h1>
+      <div class="cards" id="stat-cards"></div>
+      <div class="panel">
+        <h2>Konten terbaru</h2>
+        <table>
+          <thead><tr><th>Judul</th><th>Akun</th><th>Status</th><th>Jadwal</th></tr></thead>
+          <tbody id="recent-content"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- KONTEN -->
+    <section class="page" id="page-konten">
+      <h1>Konten</h1>
+      <div class="panel">
+        <h2>Buat konten</h2>
+        <form class="grid" id="content-form">
+          <div>
+            <label>Akun</label>
+            <select id="c-account" required></select>
+          </div>
+          <div>
+            <label>Jenis</label>
+            <select id="c-kind">
+              <option value="image">image</option>
+              <option value="video">video</option>
+              <option value="carousel">carousel</option>
+              <option value="text">text</option>
+            </select>
+          </div>
+          <div>
+            <label>Judul</label>
+            <input id="c-title" placeholder="Judul konten">
+          </div>
+          <div>
+            <label>Hashtags</label>
+            <input id="c-hashtags" placeholder="#brand #promo">
+          </div>
+          <div style="grid-column:1/-1">
+            <label>Caption</label>
+            <textarea id="c-caption" placeholder="Caption post…"></textarea>
+          </div>
+          <div>
+            <label>Jadwal publish (opsional)</label>
+            <input id="c-schedule" type="datetime-local">
+          </div>
+          <div>
+            <label>Status awal</label>
+            <select id="c-status">
+              <option value="draft">draft</option>
+              <option value="in_review">in_review</option>
+              <option value="approved">approved</option>
+              <option value="scheduled">scheduled</option>
+            </select>
+          </div>
+          <div style="grid-column:1/-1">
+            <button class="btn" type="submit">Simpan konten</button>
+          </div>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>Semua konten</h2>
+        <table>
+          <thead><tr><th>Judul</th><th>Akun</th><th>Jenis</th><th>Status</th><th>Jadwal</th><th>Aksi</th></tr></thead>
+          <tbody id="content-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- KALENDER -->
+    <section class="page" id="page-kalender">
+      <h1>Kalender editorial</h1>
+      <div class="panel">
+        <div class="cal-head">
+          <button class="btn secondary small" id="cal-prev">‹</button>
+          <strong id="cal-label">…</strong>
+          <button class="btn secondary small" id="cal-next">›</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+    </section>
+
+    <!-- AKUN -->
+    <section class="page" id="page-akun">
+      <h1>Akun sosmed</h1>
+      <div class="panel">
+        <h2>Tambah akun</h2>
+        <form class="grid" id="account-form">
+          <div>
+            <label>Platform</label>
+            <select id="a-platform">
+              <option>instagram</option>
+              <option>tiktok</option>
+              <option>youtube</option>
+              <option>facebook</option>
+              <option>threads</option>
+            </select>
+          </div>
+          <div>
+            <label>Handle</label>
+            <input id="a-handle" placeholder="@namabrand" required>
+          </div>
+          <div>
+            <label>Display name</label>
+            <input id="a-display" placeholder="Nama tampil">
+          </div>
+          <div>
+            <label>Brand</label>
+            <input id="a-brand" placeholder="Nama brand">
+          </div>
+          <div style="grid-column:1/-1">
+            <button class="btn" type="submit">Simpan akun</button>
+          </div>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>Daftar akun</h2>
+        <table>
+          <thead><tr><th>Platform</th><th>Handle</th><th>Brand</th><th>Status</th></tr></thead>
+          <tbody id="account-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- AFFILIATE -->
+    <section class="page" id="page-affiliate">
+      <h1>Affiliate</h1>
+      <div class="panel">
+        <h2>Buat link affiliate</h2>
+        <form class="grid" id="link-form">
+          <div>
+            <label>URL tujuan</label>
+            <input id="l-url" type="url" placeholder="https://…" required>
+          </div>
+          <div>
+            <label>Label</label>
+            <input id="l-label" placeholder="Promo A">
+          </div>
+          <div>
+            <label>Kode shortlink (opsional)</label>
+            <input id="l-code" placeholder="otomatis">
+          </div>
+          <div style="grid-column:1/-1">
+            <button class="btn" type="submit">Buat link</button>
+          </div>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>Link & performa</h2>
+        <table>
+          <thead><tr><th>Label</th><th>Shortlink</th><th>Tujuan</th><th>Klik</th><th>Konversi</th><th>Komisi</th></tr></thead>
+          <tbody id="link-table"></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h2>Catat konversi</h2>
+        <form class="grid" id="conversion-form">
+          <div>
+            <label>Link</label>
+            <select id="v-link"></select>
+          </div>
+          <div>
+            <label>Jenis</label>
+            <select id="v-kind"><option>sale</option><option>lead</option><option>other</option></select>
+          </div>
+          <div>
+            <label>Nilai transaksi</label>
+            <input id="v-amount" type="number" step="0.01" min="0" value="0">
+          </div>
+          <div>
+            <label>Komisi</label>
+            <input id="v-commission" type="number" step="0.01" min="0" value="0">
+          </div>
+          <div>
+            <label>Status</label>
+            <select id="v-status">
+              <option value="pending">pending</option>
+              <option value="confirmed">confirmed</option>
+              <option value="rejected">rejected</option>
+            </select>
+          </div>
+          <div>
+            <label>Catatan</label>
+            <input id="v-note" placeholder="opsional">
+          </div>
+          <div style="grid-column:1/-1">
+            <button class="btn" type="submit">Catat konversi</button>
+          </div>
+        </form>
+        <hr class="sep">
+        <table>
+          <thead><tr><th>Waktu</th><th>Link</th><th>Jenis</th><th>Nilai</th><th>Komisi</th><th>Status</th></tr></thead>
+          <tbody id="conversion-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TUGAS -->
+    <section class="page" id="page-tugas">
+      <h1>Tugas Muse</h1>
+      <p class="muted">Brief untuk Muse AI. File brief juga muncul di
+        <span class="mono">worker/inbox/&lt;user&gt;/&lt;task-id&gt;/</span>.</p>
+      <div class="panel">
+        <h2>Buat tugas</h2>
+        <form class="grid" id="task-form">
+          <div>
+            <label>Jenis</label>
+            <select id="t-kind">
+              <option>content</option>
+              <option>publish</option>
+              <option>analytics</option>
+              <option>affiliate</option>
+              <option>other</option>
+            </select>
+          </div>
+          <div>
+            <label>Judul</label>
+            <input id="t-title" required placeholder="Buat 3 ide konten…">
+          </div>
+          <div style="grid-column:1/-1">
+            <label>Brief</label>
+            <textarea id="t-brief" placeholder="Detail tugas untuk Muse…"></textarea>
+          </div>
+          <div style="grid-column:1/-1">
+            <button class="btn" type="submit">Buat tugas</button>
+          </div>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>Daftar tugas</h2>
+        <table>
+          <thead><tr><th>Judul</th><th>Jenis</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead>
+          <tbody id="task-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+  <script src="/app.js"></script>
 </body>
 </html>

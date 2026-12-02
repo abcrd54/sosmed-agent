@@ -13,6 +13,8 @@ use crate::social;
 pub fn router() -> Router<AppState> {
     Router::new()
         .nest("/auth", super::auth::router())
+        .nest("/tasks", super::tasks::router())
+        .nest("/assets", super::assets::router())
         .route("/accounts", get(list_accounts).post(create_account))
         .route(
             "/accounts/{id}",
@@ -23,6 +25,7 @@ pub fn router() -> Router<AppState> {
         .route("/calendar", get(calendar))
         .route("/affiliate/links", get(list_links).post(create_link))
         .route("/affiliate/links/{id}/stats", get(link_stats))
+        .route("/conversions", get(list_conversions).post(create_conversion))
         .route("/analytics/summary", get(summary))
 }
 
@@ -212,6 +215,35 @@ async fn link_stats(
 ) -> Result<axum::response::Response, ApiError> {
     let db = state.db();
     Ok(ok(social::link_stats(&db, &user.id, &p.id)?))
+}
+
+// ---------- conversions ----------
+
+#[derive(Deserialize)]
+struct ListConversionQuery {
+    link_id: Option<String>,
+}
+
+async fn list_conversions(
+    AuthUser(user): AuthUser,
+    State(state): State<AppState>,
+    Query(q): Query<ListConversionQuery>,
+) -> Result<axum::response::Response, ApiError> {
+    let db = state.db();
+    Ok(ok(social::list_conversions(
+        &db,
+        &user.id,
+        q.link_id.as_deref(),
+    )?))
+}
+
+async fn create_conversion(
+    AuthUser(user): AuthUser,
+    State(state): State<AppState>,
+    Json(input): Json<social::ConversionInput>,
+) -> Result<axum::response::Response, ApiError> {
+    let db = state.db();
+    Ok(ok(social::create_conversion(&db, &user.id, &input)?))
 }
 
 // ---------- analytics ----------

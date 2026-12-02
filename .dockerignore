@@ -1,0 +1,12 @@
+# Jangan kirim konteks build yang tidak perlu (repo referensi MVO ~besar)
+.git
+reference/
+vo-data/
+server/target/
+docs/
+*.db
+*.db-wal
+*.db-shm
+PLAN.md
+AGENTS.md
+README.md

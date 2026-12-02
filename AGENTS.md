@@ -48,8 +48,9 @@ Frontend dilayani statis oleh backend dari `web/` (lihat `server/src/main.rs`).
   apa yang dilakukan, file yang dihasilkan, hal yang belum pasti. Brief masuk di
   `worker/inbox/<user>/<task-id>/`. Selalu periksa pemilik user dari brief — jangan
   mencampur hasil antar user.
-- **Database**: skema di `server/src/store.rs`. Migrasi = file SQL di `server/migrations/`,
-  jangan ubah migrasi yang sudah commit (tambah yang baru).
+- **Database**: migrasi = file SQL di `server/migrations/` + daftarkan di array
+  `MIGRATIONS` di `server/src/store.rs` (ter-embed ke binary). Jangan ubah migrasi
+  yang sudah commit — tambah yang baru.
 
 ## Aturan keamanan (WAJIB)
 

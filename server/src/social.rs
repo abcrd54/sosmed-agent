@@ -467,6 +467,185 @@ pub fn link_stats(
     }))
 }
 
+// ---------- Conversions ----------
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Conversion {
+    pub id: String,
+    pub user_id: String,
+    pub link_id: Option<String>,
+    pub kind: String,
+    pub amount: f64,
+    pub commission: f64,
+    pub status: String,
+    pub note: String,
+    pub ts: i64,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ConversionInput {
+    #[serde(default)]
+    pub link_id: Option<String>,
+    #[serde(default = "default_conversion_kind")]
+    pub kind: String,
+    #[serde(default)]
+    pub amount: f64,
+    #[serde(default)]
+    pub commission: f64,
+    #[serde(default)]
+    pub status: Option<String>,
+    #[serde(default)]
+    pub note: String,
+}
+
+fn default_conversion_kind() -> String {
+    "sale".into()
+}
+
+const CONV_COLS: &str = "id, user_id, link_id, kind, amount, commission, status, note, ts";
+
+fn row_to_conversion(row: &Row) -> rusqlite::Result<Conversion> {
+    Ok(Conversion {
+        id: row.get(0)?,
+        user_id: row.get(1)?,
+        link_id: row.get(2)?,
+        kind: row.get(3)?,
+        amount: row.get(4)?,
+        commission: row.get(5)?,
+        status: row.get(6)?,
+        note: row.get(7)?,
+        ts: row.get(8)?,
+    })
+}
+
+pub fn list_conversions(
+    conn: &Connection,
+    user_id: &str,
+    link_id: Option<&str>,
+) -> rusqlite::Result<Vec<Conversion>> {
+    let sql = format!(
+        "SELECT {CONV_COLS} FROM conversions
+         WHERE user_id = ?1 AND (?2 IS NULL OR link_id = ?2)
+         ORDER BY ts DESC"
+    );
+    let mut stmt = conn.prepare(&sql)?;
+    let rows = stmt.query_map(params![user_id, link_id], row_to_conversion)?;
+    rows.collect()
+}
+
+pub fn create_conversion(
+    conn: &Connection,
+    user_id: &str,
+    input: &ConversionInput,
+) -> Result<Conversion, ApiError> {
+    // Link (kalau ada) harus milik user yang sama.
+    if let Some(link_id) = &input.link_id
+        && get_link(conn, user_id, link_id)?.is_none() {
+            return Err(ApiError::BadRequest("link_id tidak ditemukan".into()));
+        }
+    let ts = now();
+    let id = uuid::Uuid::new_v4().to_string();
+    conn.execute(
+        "INSERT INTO conversions (id, user_id, link_id, kind, amount, commission, status, note, ts)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+        params![
+            id,
+            user_id,
+            input.link_id,
+            input.kind,
+            input.amount,
+            input.commission,
+            input.status.clone().unwrap_or_else(|| "pending".into()),
+            input.note,
+            ts
+        ],
+    )?;
+    conn.query_row(
+        &format!("SELECT {CONV_COLS} FROM conversions WHERE id = ?1 AND user_id = ?2"),
+        params![id, user_id],
+        row_to_conversion,
+    )
+    .map_err(ApiError::from)
+}
+
+// ---------- Assets ----------
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Asset {
+    pub id: String,
+    pub user_id: String,
+    pub content_id: Option<String>,
+    pub kind: String,
+    pub path: String,
+    pub meta_json: String,
+    pub created_at: i64,
+}
+
+const ASSET_COLS: &str = "id, user_id, content_id, kind, path, meta_json, created_at";
+
+fn row_to_asset(row: &Row) -> rusqlite::Result<Asset> {
+    Ok(Asset {
+        id: row.get(0)?,
+        user_id: row.get(1)?,
+        content_id: row.get(2)?,
+        kind: row.get(3)?,
+        path: row.get(4)?,
+        meta_json: row.get(5)?,
+        created_at: row.get(6)?,
+    })
+}
+
+pub fn create_asset(
+    conn: &Connection,
+    user_id: &str,
+    content_id: Option<&str>,
+    kind: &str,
+    path: &str,
+) -> Result<Asset, ApiError> {
+    let ts = now();
+    let id = uuid::Uuid::new_v4().to_string();
+    conn.execute(
+        "INSERT INTO assets (id, user_id, content_id, kind, path, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        params![id, user_id, content_id, kind, path, ts],
+    )?;
+    get_asset(conn, user_id, &id)?.ok_or_else(|| ApiError::Internal("asset baru tidak ditemukan".into()))
+}
+
+pub fn get_asset(conn: &Connection, user_id: &str, id: &str) -> rusqlite::Result<Option<Asset>> {
+    let sql = format!("SELECT {ASSET_COLS} FROM assets WHERE id = ?1 AND user_id = ?2");
+    conn.query_row(&sql, params![id, user_id], row_to_asset).optional()
+}
+
+pub fn list_assets(
+    conn: &Connection,
+    user_id: &str,
+    content_id: Option<&str>,
+) -> rusqlite::Result<Vec<Asset>> {
+    let sql = format!(
+        "SELECT {ASSET_COLS} FROM assets
+         WHERE user_id = ?1 AND (?2 IS NULL OR content_id = ?2)
+         ORDER BY created_at DESC"
+    );
+    let mut stmt = conn.prepare(&sql)?;
+    let rows = stmt.query_map(params![user_id, content_id], row_to_asset)?;
+    rows.collect()
+}
+
+// ---------- Helper status konten (dipakai scheduler & task publish) ----------
+
+pub fn set_content_status(
+    conn: &Connection,
+    user_id: &str,
+    id: &str,
+    status: &str,
+) -> rusqlite::Result<bool> {
+    Ok(conn.execute(
+        "UPDATE content SET status = ?3, updated_at = ?4 WHERE id = ?1 AND user_id = ?2",
+        params![id, user_id, status, now()],
+    )? > 0)
+}
+
 // ---------- Analytics ----------
 
 pub fn analytics_summary(

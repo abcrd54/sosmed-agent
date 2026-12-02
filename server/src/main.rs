@@ -5,6 +5,11 @@ mod routes;
 mod scheduler;
 mod social;
 mod store;
+mod tasks;
+mod worker;
+
+#[cfg(test)]
+mod tests;
 
 use std::net::SocketAddr;
 

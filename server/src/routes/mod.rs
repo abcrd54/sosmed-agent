@@ -1,6 +1,8 @@
 pub mod api;
+pub mod assets;
 pub mod auth;
 pub mod shortlink;
+pub mod tasks;
 
 use std::sync::{Arc, Mutex};
 
