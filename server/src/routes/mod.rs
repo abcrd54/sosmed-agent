@@ -21,6 +21,7 @@ pub struct AppState {
 pub struct AppStateInner {
     pub db: Mutex<Connection>,
     pub config: Config,
+    pub limiter: crate::auth::RateLimiter,
 }
 
 impl AppState {
@@ -29,6 +30,7 @@ impl AppState {
             inner: Arc::new(AppStateInner {
                 db: Mutex::new(db),
                 config,
+                limiter: crate::auth::RateLimiter::new(),
             }),
         }
     }

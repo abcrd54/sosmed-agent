@@ -10,6 +10,7 @@ pub enum ApiError {
     NotFound(String),
     BadRequest(String),
     Conflict(String),
+    TooManyRequests(String),
     Internal(String),
 }
 
@@ -33,6 +34,7 @@ impl IntoResponse for ApiError {
             ApiError::NotFound(m) => (StatusCode::NOT_FOUND, m.clone()),
             ApiError::BadRequest(m) => (StatusCode::BAD_REQUEST, m.clone()),
             ApiError::Conflict(m) => (StatusCode::CONFLICT, m.clone()),
+            ApiError::TooManyRequests(m) => (StatusCode::TOO_MANY_REQUESTS, m.clone()),
             ApiError::Internal(m) => (StatusCode::INTERNAL_SERVER_ERROR, m.clone()),
         };
         (status, Json(json!({ "ok": false, "error": msg }))).into_response()

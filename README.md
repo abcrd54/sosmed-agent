@@ -1,55 +1,149 @@
-# Office Agent (sosmed-agent)
+<div align="center">
 
-Platform social media management untuk brand/bisnis, affiliate, dan content creator
-(foto/video), dengan visualisasi kantor pixel tempat para agent bekerja.
+# 🏢 Office Agent — `sosmed-agent`
 
-**Core engine: [Muse AI](MUSE.md)** — semua kerja kreatif, produksi konten, dan
-eksekusi publish ke platform sosmed dikerjakan Muse AI (via WhatsApp + VM Muse).
-Platform menampung data, menjadwalkan, dan menampilkan kerja Muse di kantor.
+**Platform social media management berbasis AI agent dengan visualisasi kantor pixel.**
 
-- **[MUSE.md](MUSE.md)** — konteks operasional Muse AI (loop kerja, skill library, aturan)
-- **[PLAN.md](PLAN.md)** — arsitektur & rencana
-- **[AGENTS.md](AGENTS.md)** — aturan repo untuk AI agent
+Kelola brand, affiliate, dan content creator dalam satu kantor virtual —
+para agent bekerja real-time, dan kamu bisa melihat, mengarahkan, dan
+mengawasi mereka seperti tim sungguhan.
 
-## Ringkas
+![Rust](https://img.shields.io/badge/backend-Rust-DEA584?logo=rust&logoColor=white)
+![License](https://img.shields.io/badge/license-AGPL--3.0-blue)
+![Docker](https://img.shields.io/badge/docker-ARM64%20ready-2496ED?logo=docker&logoColor=white)
 
-| Bagian | Isi |
+</div>
+
+---
+
+## 🎯 Tentang
+
+Office Agent menggabungkan tiga hal:
+
+1. **Kantor pixel 2D/3D** — agent duduk di meja, bekerja, dan menampilkan
+   aktivitas nyata mereka secara live
+2. **Dashboard manajemen** — konten, kalender editorial, akun sosmed,
+   affiliate, dan analytics per user
+3. **Muse AI sebagai core engine** — semua kerja kreatif (content creation,
+   riset, publish, laporan) dikerjakan Muse AI lewat [channel worker](MUSE.md)
+
+> **Core engine: [Muse AI](MUSE.md)** — bukan sekadar plugin, tapi otak
+> operasional platform. Platform menampung data & menjadwalkan; Muse yang
+> mengerjakan.
+
+## ✨ Fitur
+
+| Fitur | Detail |
 |---|---|
-| `server/` | Backend **Rust** (axum + SQLite): auth multi-user, API konten/kalender/affiliate/analytics, scheduler → task untuk Muse, shortlink tracker |
-| `web/office/` | Kantor pixel 2D/3D — agent role bekerja real-time mengikuti aktivitas (turunan My Virtual Office, lihat [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)) |
-| `web/app/` | Dashboard admin: onboarding template (Brand / Affiliate / Content Creator), konten, kalender, affiliate, tugas Muse |
-| `worker/` | Kanal kerja Muse AI — `inbox/<user>/<task-id>/` → `outbox/<user>/<task-id>/` |
-| `worker/skills/` | **165 skill packs** (SKILL.md, MIT) dari GitHub — sosmed, marketing, dokumen, desain |
+| 🎨 **Kantor pixel 2D/3D** | Office canvas, editor kantor, Agent Studio, mode 3D sprite-stacking, office life |
+| 👥 **Multi-user** | Isolasi penuh per user — akun, konten, affiliate, kantor masing-masing |
+| 📋 **Template onboarding** | Brand Management / Affiliate Marketing / Content Creator — agent role & skill disesuaikan otomatis |
+| 📚 **Skill library** | 165 skill packs (SKILL.md) — sosmed, marketing, dokumen, desain |
+| 📅 **Konten & kalender** | Draft → review → approve → schedule → publish (status live di kantor) |
+| 🔗 **Affiliate tracker** | Shortlink `/l/<code>`, klik tracking, konversi & komisi |
+| 📊 **Analytics** | Ringkasan performa per user (insights platform menyusul via Muse) |
+| 🤖 **Muse work channel** | Brief di `worker/inbox/`, hasil di `worker/outbox/` — per user |
+| 🖼️ **Asset management** | Upload/download foto/video, terisolasi per user |
+| 🔒 **Keamanan** | Auth Argon2id + sesi cookie, rate limiting, isolasi row-level, HTTPS-aware |
 
-## Menjalankan (dev)
+## 🏗️ Arsitektur
 
-```bash
-cd server
-cargo run
-# kantor:  http://localhost:8090
-# dashboard: http://localhost:8090/app/
+```
+┌───────────────────────────┐        ┌──────────────────────────────┐
+│  STB (Armbian + Docker)   │        │  VM Muse AI                  │
+│  ─ server Rust (32.8MB)   │◄──────►│  ─ Muse AI (core engine)     │
+│  ─ SQLite + asset         │  git/  │  ─ produksi konten (foto/    │
+│  ─ scheduler → task       │ Tailscale  video, caption, riset)    │
+│  ─ shortlink tracker      │        │  ─ eksekusi publish platform │
+└────────────┬──────────────┘        └──────────────┬───────────────┘
+             │                                      │
+   Browser user (HP/laptop)                WhatsApp (user ⇄ Muse)
+   kantor pixel + dashboard
+
+   Platform API (dari STB): Meta Graph (IG/FB/Threads), YouTube, TikTok
 ```
 
-## Deploy
+**Tech stack:**
 
-Target: Docker di STB (Armbian ARM64), image kecil; data di volume `vo-data/`.
+- **Backend** — Rust (axum + tokio + rusqlite), binary statis, image Docker ~33MB
+- **Frontend** — vanilla JS + canvas/WebGL (office canvas 2D/3D), tanpa build step
+- **Data** — SQLite (WAL) + file asset per user, semua di volume `vo-data/`
+- **Agent** — Muse AI via WhatsApp + VM, channel kerja berbasis file + REST API
+
+## 🚀 Quick Start
+
+### Development
+
+```bash
+git clone https://github.com/abcrd54/sosmed-agent.git
+cd sosmed-agent/server
+cargo run
+```
+
+- 🏢 **Kantor:** http://localhost:8090
+- 📊 **Dashboard:** http://localhost:8090/app/
+
+Daftar akun pertama → otomatis jadi **owner** → pilih template onboarding.
+
+### Deploy (Docker / STB)
 
 ```bash
 docker buildx build --platform linux/arm64 -t office-agent:latest .
 docker compose up -d
 ```
 
-## Alur singkat
+Data persisten di `./vo-data/` (mount ke SD/USB di STB untuk ruang lega).
 
-1. User daftar → pilih **template** (Brand / Affiliate / Content Creator) →
-   agent role & skill Muse disesuaikan otomatis.
-2. User membuat konten/tugas di dashboard → brief masuk `worker/inbox/`.
-3. **Muse AI** mengerjakan (memakai skill library) → hasil di `outbox/` →
-   status berubah live di kantor pixel.
+### Konfigurasi
 
-## Lisensi
+| Env | Default | Keterangan |
+|---|---|---|
+| `VO_PORT` | `8090` | Port HTTP |
+| `VO_LISTEN` | `0.0.0.0` | Alamat bind |
+| `VO_DATA_DIR` | `./vo-data` | Data (SQLite, asset, secrets) |
+| `VO_WEB_DIR` | `./web` | Frontend statis |
+| `VO_WORKER_DIR` | `./worker` | Channel kerja Muse |
+| `VO_COOKIE_SECURE` | *(auto)* | `1` = paksa flag `Secure` (HTTPS) |
 
-Kode orisinal (`server/`, `web/app/`, `worker/`) untuk pemakaian pribadi.
-`web/office/` adalah turunan My Virtual Office (**AGPL-3.0**) dan
-`worker/skills/` berlisensi **MIT** — lihat
+## 📖 Dokumen
+
+| Dokumen | Isi |
+|---|---|
+| **[MUSE.md](MUSE.md)** | Konteks operasional Muse AI — loop kerja, skill library, aturan |
+| **[PLAN.md](PLAN.md)** | Arsitektur, keputusan teknis, roadmap |
+| **[AGENTS.md](AGENTS.md)** | Aturan repo untuk AI agent |
+| **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** | Atribusi pihak ketiga |
+
+## 🔐 Keamanan
+
+- Password di-hash dengan **Argon2id**, sesi cookie `HttpOnly` + `SameSite=Lax`
+  (flag `Secure` otomatis di HTTPS)
+- **Rate limiting** endpoint auth (anti brute force)
+- **Isolasi row-level** per user di semua data — tidak ada akses lintas user
+- Upload asset dinetralkan (anti path traversal), dibatasi 100MB
+- Publish hanya lewat **API resmi platform** — tanpa browser automation
+
+Untuk akses publik: wajib **HTTPS** (reverse proxy / Cloudflare Tunnel) dan
+pertimbangkan `VO_ALLOWED_HOSTS` style allowlist.
+
+## 🗺️ Roadmap
+
+- [x] Backend Rust multi-user + office canvas + dashboard + skill library
+- [x] Muse work channel (brief → kerja → outbox → report)
+- [ ] Connector platform (Meta/YouTube/TikTok) — dikerjakan Muse AI
+- [ ] Analytics insights platform
+- [ ] Chat window ↔ Muse (integrasi WhatsApp)
+- [ ] Deploy hybrid STB + VM Muse (Tailscale)
+
+## 📄 Lisensi
+
+**AGPL-3.0** — lihat [LICENSE](LICENSE).
+
+Bagian `web/office/` adalah turunan dari
+[My Virtual Office](https://github.com/eliautobot/my-virtual-office) (AGPL-3.0).
+Skill packs di `worker/skills/` berlisensi **MIT**. Detail:
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Dengan membuat repo ini publik dan/atau menjalankannya sebagai layanan
+jaringan, ketentuan AGPL-3.0 berlaku (termasuk kewajiban menyediakan source
+kepada pengguna layanan).

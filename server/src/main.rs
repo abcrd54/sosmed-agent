@@ -50,6 +50,7 @@ async fn main() -> anyhow::Result<()> {
         .route("/agents-list", get(routes::office::agents_list))
         .route("/browser-status", get(routes::office::browser_status))
         .route("/sms-status", get(routes::office::sms_status))
+        .route("/favicon.ico", get(routes::office::favicon))
         .route("/weather-proxy", get(routes::office::no_content))
         .route("/login", get(routes::office::login_page))
         .route("/login.html", get(routes::office::login_page))
@@ -64,7 +65,11 @@ async fn main() -> anyhow::Result<()> {
     let addr: SocketAddr = format!("{}:{}", config.listen, config.port).parse()?;
     let listener = tokio::net::TcpListener::bind(addr).await?;
     tracing::info!("office-agent server di http://{addr} (data: {})", config.data_dir.display());
-    axum::serve(listener, app).await?;
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .await?;
     Ok(())
 }
 

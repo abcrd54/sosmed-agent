@@ -257,6 +257,16 @@ pub async fn no_content() -> StatusCode {
     StatusCode::NO_CONTENT
 }
 
+/// `/favicon.ico` — sajikan favicon kantor (menghilangkan request 404 browser).
+pub async fn favicon(State(state): State<AppState>) -> Result<Response, ApiError> {
+    let path = state.inner.config.web_dir.join("office").join("favicon.png");
+    let bytes = std::fs::read(&path)
+        .map_err(|_| ApiError::NotFound("favicon tidak ditemukan".into()))?;
+    let mut resp = Response::new(Body::from(bytes));
+    resp.headers_mut().insert(CONTENT_TYPE, HeaderValue::from_static("image/png"));
+    Ok(resp)
+}
+
 /// JSON kosong `{}` untuk endpoint yang mengharapkan objek JSON.
 pub async fn empty_json() -> Result<Response, ApiError> {
     json_response(&json!({}))

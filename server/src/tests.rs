@@ -65,6 +65,18 @@ fn isolasi_data_antar_user() {
 }
 
 #[test]
+fn rate_limiter_memblokir_setelah_batas() {
+    let lim = crate::auth::RateLimiter::new();
+    for _ in 0..10 {
+        assert!(lim.check("login:1.2.3.4"));
+    }
+    assert!(!lim.check("login:1.2.3.4"), "percobaan ke-11 harus diblokir");
+    assert!(lim.check("login:5.6.7.8"), "IP lain tidak terpengaruh");
+    lim.reset("login:1.2.3.4");
+    assert!(lim.check("login:1.2.3.4"), "reset mengizinkan lagi");
+}
+
+#[test]
 fn template_roles_gabungan_dan_dedupe() {
     let (roles, skills) =
         crate::profile::derive_for_templates(&["brand".into(), "creator".into()]);

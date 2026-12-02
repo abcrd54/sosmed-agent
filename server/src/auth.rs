@@ -174,13 +174,86 @@ pub fn cookie_value<'a>(headers: &'a HeaderMap, name: &str) -> Option<&'a str> {
         .find_map(|part| part.strip_prefix(&format!("{name}=")))
 }
 
-pub fn session_cookie_header(token: &str) -> String {
+pub fn session_cookie_header(token: &str, secure: bool) -> String {
     // HttpOnly + SameSite=Lax: cukup untuk self-hosted (LAN/tunnel).
-    format!("{SESSION_COOKIE}={token}; HttpOnly; SameSite=Lax; Path=/; Max-Age={SESSION_TTL_SECS}")
+    // `Secure` otomatis saat koneksi HTTPS (lihat `forwarded_https`) atau VO_COOKIE_SECURE=1.
+    format!(
+        "{SESSION_COOKIE}={token}; HttpOnly; SameSite=Lax; Path=/; Max-Age={SESSION_TTL_SECS}{sec}",
+        sec = if secure { "; Secure" } else { "" }
+    )
 }
 
-pub fn clear_cookie_header() -> String {
-    format!("{SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0")
+pub fn clear_cookie_header(secure: bool) -> String {
+    format!(
+        "{SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0{sec}",
+        sec = if secure { "; Secure" } else { "" }
+    )
+}
+
+/// True bila permintaan datang lewat HTTPS (langsung atau via reverse proxy/tunnel).
+pub fn forwarded_https(headers: &HeaderMap) -> bool {
+    let proto = headers
+        .get("x-forwarded-proto")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    if proto.split(',').any(|p| p.trim().eq_ignore_ascii_case("https")) {
+        return true;
+    }
+    let fwd_ssl = headers
+        .get("x-forwarded-ssl")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    fwd_ssl.eq_ignore_ascii_case("on") || std::env::var("VO_COOKIE_SECURE").is_ok_and(|v| v == "1")
+}
+
+// ---------- rate limiting sederhana (anti brute force) ----------
+
+use std::collections::HashMap;
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+const RATE_WINDOW: Duration = Duration::from_secs(5 * 60);
+const RATE_MAX: u32 = 10;
+const RATE_MAX_KEYS: usize = 10_000;
+
+/// Pembatas percobaan per kunci (mis. "login:192.168.1.5"): maks RATE_MAX per RATE_WINDOW.
+pub struct RateLimiter {
+    hits: Mutex<HashMap<String, (u32, Instant)>>,
+}
+
+impl RateLimiter {
+    pub fn new() -> Self {
+        Self { hits: Mutex::new(HashMap::new()) }
+    }
+
+    /// True = boleh dicoba; False = diblokir (terlalu banyak percobaan).
+    pub fn check(&self, key: &str) -> bool {
+        let mut map = self.hits.lock().unwrap_or_else(|e| e.into_inner());
+        let now = Instant::now();
+        if map.len() > RATE_MAX_KEYS {
+            map.retain(|_, v| now.duration_since(v.1) <= RATE_WINDOW);
+        }
+        let entry = map.entry(key.to_string()).or_insert((0, now));
+        if now.duration_since(entry.1) > RATE_WINDOW {
+            *entry = (0, now);
+        }
+        if entry.0 >= RATE_MAX {
+            return false;
+        }
+        entry.0 += 1;
+        true
+    }
+
+    /// Hapus catatan (dipanggil saat berhasil).
+    pub fn reset(&self, key: &str) {
+        self.hits.lock().unwrap_or_else(|e| e.into_inner()).remove(key);
+    }
+}
+
+impl Default for RateLimiter {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 // ---------- extractor ----------
