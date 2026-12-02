@@ -8,6 +8,11 @@ server/target
 *.db-wal
 *.db-shm
 
+# Kerja Muse per user — hanya template & scripts yang masuk git
+/worker/inbox/*
+!/worker/inbox/_template/
+/worker/outbox/*
+
 # Env & secrets
 .env
 .env.*
