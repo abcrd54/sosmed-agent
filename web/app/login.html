@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Masuk — Office Agent</title>
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/app/style.css">
 </head>
 <body>
   <div class="auth-wrap">
@@ -55,6 +55,17 @@
       $("#owner-hint").hidden = mode === "login";
     });
 
+    async function goHome() {
+      // Belum ada profil -> onboarding dulu
+      try {
+        const r = await fetch("/api/profile");
+        const d = await r.json();
+        location.href = d.ok && d.result ? "/" : "/onboarding.html";
+      } catch (e) {
+        location.href = "/";
+      }
+    }
+
     $("#auth-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const body = {
@@ -69,7 +80,7 @@
         });
         const data = await r.json();
         if (!data.ok) throw new Error(data.error || "gagal");
-        location.href = "/";
+        goHome();
       } catch (err) {
         toast(err.message);
       }
@@ -77,7 +88,7 @@
 
     // Sudah login? langsung ke aplikasi
     fetch("/api/auth/me").then((r) => {
-      if (r.ok) location.href = "/";
+      if (r.ok) goHome();
     });
   </script>
 </body>

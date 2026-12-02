@@ -2,6 +2,7 @@ pub mod api;
 pub mod assets;
 pub mod auth;
 pub mod office;
+pub mod profile;
 pub mod shortlink;
 pub mod tasks;
 

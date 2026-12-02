@@ -65,6 +65,19 @@ fn isolasi_data_antar_user() {
 }
 
 #[test]
+fn template_roles_gabungan_dan_dedupe() {
+    let (roles, skills) =
+        crate::profile::derive_for_templates(&["brand".into(), "creator".into()]);
+    assert!(roles.iter().any(|r| r.id == "brand-manager"));
+    assert!(roles.iter().any(|r| r.id == "editor"));
+    assert!(roles.iter().any(|r| r.id == "publisher"));
+    assert!(roles.iter().any(|r| r.id == "analyst"));
+    // content-creator ada di kedua template — harus tidak dobel
+    assert_eq!(roles.iter().filter(|r| r.id == "content-creator").count(), 1);
+    assert!(!skills.is_empty());
+}
+
+#[test]
 fn task_publish_menyelesaikan_konten() {
     let (conn, path) = temp_db();
     let alice = auth::create_user(&conn, "alice", "password123").unwrap();

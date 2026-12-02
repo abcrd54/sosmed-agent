@@ -3,13 +3,63 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>My Virtual Office</title>
+    <title>Office Agent</title>
     <link rel="icon" type="image/png" href="favicon.png?v=1">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
     <link rel="apple-touch-icon" href="icon-192.png">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0d1422">
     <meta name="color-scheme" content="dark light">
+    <script>
+    /* Office Agent: tema default (custom) saat user belum memilih tema.
+       Menulis objek theme (vo-ui-custom-theme) + cache vars-nya (vo-ui-custom-vars). */
+    (function () {
+        try {
+            if (!localStorage.getItem('vo-ui-preset')) {
+                var theme = {
+                    version: 1,
+                    name: 'Office Agent',
+                    base: 'classic',
+                    font: 'modern',
+                    shape: 'rounded',
+                    shadow: 'soft',
+                    density: 'comfortable',
+                    modes: {
+                        dark: {
+                            bg0: '#0a0f14', bg1: '#101922', bg2: '#17242e', bg3: '#20323d',
+                            text1: '#eef7f6', text2: '#b9d2d3', text3: '#84a4aa',
+                            accent: '#2dd4bf', accent2: '#a78bfa', accentContrast: '#04211e',
+                            borderSoft: '#2b414c', borderStrong: '#5c8794',
+                            info: '#60a5fa', success: '#4ade80', warning: '#fbbf24', danger: '#fb7185'
+                        },
+                        light: {
+                            bg0: '#eef4f3', bg1: '#f7fbfa', bg2: '#ffffff', bg3: '#e8f1f0',
+                            text1: '#0f2220', text2: '#2c4543', text3: '#557270',
+                            accent: '#0d9488', accent2: '#7c3aed', accentContrast: '#ffffff',
+                            borderSoft: '#cfe1df', borderStrong: '#62858e',
+                            info: '#2563eb', success: '#16a34a', warning: '#d97706', danger: '#dc2626'
+                        }
+                    }
+                };
+                var tokens = {
+                    bg0: '--vo-surface-0', bg1: '--vo-surface-1', bg2: '--vo-surface-2', bg3: '--vo-surface-3',
+                    text1: '--vo-text-1', text2: '--vo-text-2', text3: '--vo-text-3',
+                    accent: '--vo-accent', accent2: '--vo-accent-2', accentContrast: '--vo-accent-ink',
+                    borderSoft: '--vo-border-subtle', borderStrong: '--vo-border-strong',
+                    info: '--vo-info', success: '--vo-success', warning: '--vo-warning', danger: '--vo-danger'
+                };
+                var derive = function (mode) {
+                    var vars = {};
+                    for (var k in tokens) vars[tokens[k]] = theme.modes[mode][k];
+                    return vars;
+                };
+                localStorage.setItem('vo-ui-preset', 'custom');
+                localStorage.setItem('vo-ui-custom-theme', JSON.stringify(theme));
+                localStorage.setItem('vo-ui-custom-vars', JSON.stringify({ dark: derive('dark'), light: derive('light') }));
+            }
+        } catch (e) { /* storage unavailable */ }
+    })();
+    </script>
     <script>
     /* Theme boot (same snippet on every page): apply the saved preset, mode and Custom
        palette before the first paint so no page flashes the default theme. */
@@ -200,7 +250,7 @@
             <button type="button" class="vo-sheet-grab" data-vo-sheet-grab aria-label="Expand dashboard" aria-expanded="false"><span aria-hidden="true"></span></button>
             <div class="vo-sidebar-head">
                 <div class="vo-brand">
-                    <h2 id="brand-title">MY VIRTUAL OFFICE</h2>
+                    <h2 id="brand-title">OFFICE AGENT</h2>
                     <p class="vo-brand-sub"><span class="vo-sheet-title">Dashboard</span><span class="vo-online-sep" aria-hidden="true"> &middot; </span><span data-vo-online>agents online</span></p>
                 </div>
                 <div class="vo-peek-stats" aria-hidden="true">
@@ -1408,6 +1458,7 @@
     <link rel="stylesheet" href="office-life/life.css?v=20261102-life-l2">
     <link rel="stylesheet" href="office-life/paper.css?v=20261102-life-l2">
     <link rel="stylesheet" href="v10-ui.css?v=20261103-v10">
+<link rel="stylesheet" href="office-agent-skin.css?v=1">
     <script src="office-chat-references.js?v=20260907-office-r2"></script>
     <script src="session-progress.js?v=20260906-drawer-r3"></script>
     <script src="chat-caps.js?v=20261101-hp-b4"></script>

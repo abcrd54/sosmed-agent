@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Office Agent</title>
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/app/style.css">
 </head>
 <body>
   <header class="topbar">
@@ -228,6 +228,12 @@
       <h1>Tugas Muse</h1>
       <p class="muted">Brief untuk Muse AI. File brief juga muncul di
         <span class="mono">worker/inbox/&lt;user&gt;/&lt;task-id&gt;/</span>.</p>
+      <div class="panel" id="skills-panel" hidden>
+        <h2>Skill Muse kamu</h2>
+        <p class="muted">Sesuai template yang dipilih — klik untuk membuat tugas dari skill.
+          <a href="/onboarding.html">Ubah template</a></p>
+        <div class="row" id="skill-list"></div>
+      </div>
       <div class="panel">
         <h2>Buat tugas</h2>
         <form class="grid" id="task-form">
@@ -265,6 +271,6 @@
   </main>
 
   <div id="toast"></div>
-  <script src="/app.js"></script>
+  <script src="/app/app.js"></script>
 </body>
 </html>

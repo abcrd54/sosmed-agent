@@ -1,0 +1,2063 @@
+[
+ {
+  "id": "design/brand-guidelines",
+  "name": "brand-guidelines",
+  "desc": "Applies Anthropic's official brand colors and typography to any sort of artifact that may benefit from having Anthropic's look-and-feel. Use it when brand colors or style guidelines, visual formatting",
+  "category": "design",
+  "templates": [
+   "brand",
+   "creator"
+  ],
+  "source": "https://github.com/anthropics/skills",
+  "license": "MIT",
+  "path": "worker/skills/design/brand-guidelines"
+ },
+ {
+  "id": "design/canvas-design",
+  "name": "canvas-design",
+  "desc": "Create beautiful visual art in .png and .pdf documents using design philosophy. You should use this skill when the user asks to create a poster, piece of art, design, or other static piece. Create ori",
+  "category": "design",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/anthropics/skills",
+  "license": "MIT",
+  "path": "worker/skills/design/canvas-design"
+ },
+ {
+  "id": "documents/docx",
+  "name": "docx",
+  "desc": "Use this skill whenever the user wants to create, read, edit, or manipulate Word documents (.docx files) or Word templates (.dotx files). Triggers include: any mention of 'Word doc', 'word document', ",
+  "category": "documents",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/anthropics/skills",
+  "license": "MIT",
+  "path": "worker/skills/documents/docx"
+ },
+ {
+  "id": "documents/pdf",
+  "name": "pdf",
+  "desc": "Use this skill whenever the user wants to do anything with PDF files. This includes reading or extracting text/tables from PDFs, combining or merging multiple PDFs into one, splitting PDFs apart, rota",
+  "category": "documents",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/anthropics/skills",
+  "license": "MIT",
+  "path": "worker/skills/documents/pdf"
+ },
+ {
+  "id": "documents/pptx",
+  "name": "pptx",
+  "desc": "Use this skill any time a .pptx or .potx file is involved in any way — as input, output, or both. This includes: creating slide decks, pitch decks, or presentations; reading, parsing, or extracting te",
+  "category": "documents",
+  "templates": [
+   "brand",
+   "creator"
+  ],
+  "source": "https://github.com/anthropics/skills",
+  "license": "MIT",
+  "path": "worker/skills/documents/pptx"
+ },
+ {
+  "id": "documents/xlsx",
+  "name": "xlsx",
+  "desc": "Use this skill any time a spreadsheet file is the primary input or output. This means any task where the user wants to: open, read, edit, or fix an existing .xlsx, .xlsm, .xltx, .csv, or .tsv file (e.",
+  "category": "documents",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/anthropics/skills",
+  "license": "MIT",
+  "path": "worker/skills/documents/xlsx"
+ },
+ {
+  "id": "marketing/ab-testing",
+  "name": "ab-testing",
+  "desc": "When the user wants to plan, run, or read A/B tests, or asks a judgement call on one: is the result real, can we stop, which version won, is this worth testing at all: sample size, duration, significa",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/ab-testing"
+ },
+ {
+  "id": "marketing/ad-creative",
+  "name": "ad-creative",
+  "desc": "When the user wants to write or judge ad creative, or asks which ad, hook, or angle to run or kill: headlines, primary text, and variations for Google, Meta, LinkedIn, and TikTok, fresh angles when cr",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/ad-creative"
+ },
+ {
+  "id": "marketing/ads",
+  "name": "ads",
+  "desc": "When the user wants to plan, run, or fix paid ads on Google, Meta, and LinkedIn, or asks a judgement call on them: are ads worth it, which channel or budget split, why CPA rose, kill or keep a campaig",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/ads"
+ },
+ {
+  "id": "marketing/ai-seo",
+  "name": "ai-seo",
+  "desc": "When the user wants to get cited and recommended in AI answers (ChatGPT, Perplexity, AI Overviews), or asks why AI cites a competitor, which content gets cited, or whether llms.txt or a page format is",
+  "category": "marketing",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/ai-seo"
+ },
+ {
+  "id": "marketing/analytics",
+  "name": "analytics",
+  "desc": "When the user wants to set up or audit analytics, or asks whether a metric or number is calculated right, what to track, or how to name events: tracking plans, GA4, GTM, Mixpanel, PostHog, UTMs. Rate ",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/analytics"
+ },
+ {
+  "id": "marketing/aso",
+  "name": "aso",
+  "desc": "When the user wants to audit or optimize an App Store or Google Play listing, or asks which title, keywords, or screenshots to pick or why downloads are low: subtitle, description, ratings, and compar",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/aso"
+ },
+ {
+  "id": "marketing/attribution",
+  "name": "attribution",
+  "desc": "When the user wants to work out which marketing drives revenue, or asks whether a channel is really working, which numbers to trust, or how to credit podcasts and dark social: attribution models, plat",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/attribution"
+ },
+ {
+  "id": "marketing/churn-prevention",
+  "name": "churn-prevention",
+  "desc": "When the user wants to reduce churn, or asks why customers cancel, whether to offer a discount or pause: cancellation flows, exit surveys, save offers, dunning and failed-payment recovery. For win-bac",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/churn-prevention"
+ },
+ {
+  "id": "marketing/co-marketing",
+  "name": "co-marketing",
+  "desc": "When the user wants co-marketing partners or joint campaigns, or asks whether a partner fits, a size mismatch matters, or how to split work and leads: integration partners, cross-promotion, co-branded",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/co-marketing"
+ },
+ {
+  "id": "marketing/cold-email",
+  "name": "cold-email",
+  "desc": "When the user wants to write or run B2B cold outbound, or asks whether an opener, reason to reach out, or email works or why nobody replies: cold emails, follow-ups, sending domains, deliverability, L",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/cold-email"
+ },
+ {
+  "id": "marketing/community-marketing",
+  "name": "community-marketing",
+  "desc": "When the user wants to build or grow an online community, or asks whether a community is worth it, where to host it, or why members stay quiet: Discord, Slack, forums, participation, community-led gro",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/community-marketing"
+ },
+ {
+  "id": "marketing/competitor-profiling",
+  "name": "competitor-profiling",
+  "desc": "When the user wants to research competitors into dated profiles, or asks what a rival charges, claims, or is doing, or whether a conclusion about them is fair: positioning, pricing, features, reviews,",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/competitor-profiling"
+ },
+ {
+  "id": "marketing/competitors",
+  "name": "competitors",
+  "desc": "When the user wants to create or audit comparison and alternative pages ('X vs Y', 'X alternative', 'best X alternatives'), or asks what a public page may say about a competitor: page formats, fair cl",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/competitors"
+ },
+ {
+  "id": "marketing/content-strategy",
+  "name": "content-strategy",
+  "desc": "When the user wants to plan content, or asks which topic or piece to prioritize, what to write about, or why posts bring no customers: topic clusters, editorial calendars, roadmaps tied to customers a",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/content-strategy"
+ },
+ {
+  "id": "marketing/conversion-tracking",
+  "name": "conversion-tracking",
+  "desc": "When the user wants to set up, audit, or fix conversion tracking to Google Ads, Meta, GA4, LinkedIn, and TikTok, or asks why conversions are missing or doubled: GTM, pixels, CAPI, Enhanced Conversions",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/conversion-tracking"
+ },
+ {
+  "id": "marketing/copy-editing",
+  "name": "copy-editing",
+  "desc": "When the user wants to edit, tighten, proofread, or refresh existing copy, or asks whether to keep, cut, or change a line in it, without rewriting from scratch. Every edit removes AI tells: 'it's not ",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/copy-editing"
+ },
+ {
+  "id": "marketing/copywriting",
+  "name": "copywriting",
+  "desc": "When the user wants to write or rewrite page copy (homepage, landing, pricing, feature), or asks which headline, promise, or message to lead with. Diagnoses the input first (blank brief, real voice, o",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/copywriting"
+ },
+ {
+  "id": "marketing/cro",
+  "name": "cro",
+  "desc": "When the user wants more conversions from a page or form, or asks why a page isn't converting, what to change first, or whether to add or remove a field or element: landing and pricing pages, lead for",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/cro"
+ },
+ {
+  "id": "marketing/customer-research",
+  "name": "customer-research",
+  "desc": "When the user wants to run or synthesize customer research, or asks what customer quotes, reviews, or feedback really mean, what is safe to conclude, and what to ask next: interviews, surveys, voice o",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/customer-research"
+ },
+ {
+  "id": "marketing/directory-submissions",
+  "name": "directory-submissions",
+  "desc": "When the user wants to list a product in startup, SaaS, AI, MCP, and review directories, or asks which directories are worth it or whether listings are working: Product Hunt, G2, Capterra, Alternative",
+  "category": "marketing",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/directory-submissions"
+ },
+ {
+  "id": "marketing/emails",
+  "name": "emails",
+  "desc": "When the user wants to create or improve automated email sequences, or asks what to send, when, or whether an email or flow is working: welcome, onboarding, nurture, and win-back flows. No AI tells li",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/emails"
+ },
+ {
+  "id": "marketing/events",
+  "name": "events",
+  "desc": "When the user wants to plan, run, sponsor, or speak at events, or asks whether an event or booth is worth the money: webinars, conferences, booths, meetups, show-up rates, and follow-up into pipeline.",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/events"
+ },
+ {
+  "id": "marketing/free-tools",
+  "name": "free-tools",
+  "desc": "When the user wants to plan or build a free tool as marketing, or asks whether a tool idea is worth building or which one to pick: calculators, graders, generators, and other interactive tools for lea",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/free-tools"
+ },
+ {
+  "id": "marketing/image",
+  "name": "image",
+  "desc": "When the user wants to create, generate, edit, or optimize marketing images, or asks which approach to take (generate, design, or photograph): blog heroes, social graphics, product mockups, banners, O",
+  "category": "marketing",
+  "templates": [
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/image"
+ },
+ {
+  "id": "marketing/influencer-marketing",
+  "name": "influencer-marketing",
+  "desc": "When the user wants creator, influencer, or ambassador partnerships, or asks which creators fit, what to pay, which rights to buy, or whether a sponsorship worked: vetting, contracts, briefs, UGC, new",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/influencer-marketing"
+ },
+ {
+  "id": "marketing/launch",
+  "name": "launch",
+  "desc": "When the user wants to plan a product or feature launch, or asks whether it's ready, when to announce, or how to get noticed: Product Hunt, beta and early access, waitlists, release go-to-market, laun",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/launch"
+ },
+ {
+  "id": "marketing/lead-magnets",
+  "name": "lead-magnets",
+  "desc": "When the user wants to plan or improve a lead magnet, or asks what to give away for emails or how much to ask in return (gating, form fields): checklists, templates, ebooks, gated guides, content upgr",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/lead-magnets"
+ },
+ {
+  "id": "marketing/link-building",
+  "name": "link-building",
+  "desc": "When the user wants backlinks and mentions that lift rankings and AI citations, or asks how to get sites to link, whether a link tactic is safe, or where to buy placements: link gaps, unlinked mention",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/link-building"
+ },
+ {
+  "id": "marketing/marketing-council",
+  "name": "marketing-council",
+  "desc": "When the user wants several expert takes on a marketing decision, or asks what a famous marketer would say about it: a simulated board (Seth Godin, David Ogilvy, April Dunford, Byron Sharp, and more),",
+  "category": "marketing",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/marketing-council"
+ },
+ {
+  "id": "marketing/marketing-ideas",
+  "name": "marketing-ideas",
+  "desc": "When the user wants marketing ideas or growth tactics for a software product, or asks what to try to get attention or the next customers with little time or budget, or after the obvious channels. Draw",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/marketing-ideas"
+ },
+ {
+  "id": "marketing/marketing-loops",
+  "name": "marketing-loops",
+  "desc": "When the user wants a recurring marketing job an AI agent runs on a cadence or trigger, or asks what a weekly or daily automated check should do, remember, and when it should stop: SEO and ads checks,",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/marketing-loops"
+ },
+ {
+  "id": "marketing/marketing-plan",
+  "name": "marketing-plan",
+  "desc": "When the user wants a full marketing or go-to-market plan for a client, an advised company, or their own product, or asks how to sequence or prioritize several initiatives with a fixed team and budget",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/marketing-plan"
+ },
+ {
+  "id": "marketing/marketing-psychology",
+  "name": "marketing-psychology",
+  "desc": "When the user wants to apply psychology to marketing, or asks why buyers behave or value things as they do, or whether a persuasion tactic is honest: biases, mental models, anchoring, social proof, sc",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/marketing-psychology"
+ },
+ {
+  "id": "marketing/offers",
+  "name": "offers",
+  "desc": "When the user wants to design or improve the offer itself, or asks why it isn't selling or how to add urgency honestly: value stacking, bonuses, guarantees, scarcity, payment plans, upsells. Best for ",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/offers"
+ },
+ {
+  "id": "marketing/onboarding",
+  "name": "onboarding",
+  "desc": "When the user wants better onboarding and activation, or asks why new users don't stick or what the first session should do: first-run experience, aha moments, checklists, empty states, time to value.",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/onboarding"
+ },
+ {
+  "id": "marketing/paywalls",
+  "name": "paywalls",
+  "desc": "When the user wants to create or improve in-app paywalls and upgrade moments, or asks when or how hard to ask free users to pay (after they've seen value): upgrade screens, upsell modals, feature gate",
+  "category": "marketing",
+  "templates": [
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/paywalls"
+ },
+ {
+  "id": "marketing/popups",
+  "name": "popups",
+  "desc": "When the user wants to create or improve popups, modals, slide-ins, sticky bars, and banners, or asks whether one will help or annoy and when to show it: exit intent, email capture, scroll and time tr",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/popups"
+ },
+ {
+  "id": "marketing/pricing",
+  "name": "pricing",
+  "desc": "When the user wants to set pricing and packaging, or asks what to charge, whether to raise prices, or how to move existing customers: tiers, value metrics, per-seat vs usage, freemium and trials, will",
+  "category": "marketing",
+  "templates": [
+   "affiliate"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/pricing"
+ },
+ {
+  "id": "marketing/product-marketing",
+  "name": "product-marketing",
+  "desc": "When the user wants to create or update the product marketing context doc (.agents/product-marketing.md), or asks what belongs in it or whether positioning or ICP is clear enough: product, ICP, positi",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/product-marketing"
+ },
+ {
+  "id": "marketing/programmatic-seo",
+  "name": "programmatic-seo",
+  "desc": "When the user wants SEO pages at scale from templates and data, or asks whether a page set will rank or look thin: location, integration, comparison, directory, and '[X] for [Y]' pages, each useful ra",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/programmatic-seo"
+ },
+ {
+  "id": "marketing/prospecting",
+  "name": "prospecting",
+  "desc": "When the user wants to find and qualify prospects for outbound, or asks who to target first, which signal to prioritize, or where to spot buyers with the problem: buying signals, enrichment, verificat",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/prospecting"
+ },
+ {
+  "id": "marketing/public-relations",
+  "name": "public-relations",
+  "desc": "When the user wants press and media coverage, or asks what to say to a reporter, whether a story is newsworthy, or how to handle a crisis: pitches, press releases, media lists, HARO, op-eds, podcast g",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/public-relations"
+ },
+ {
+  "id": "marketing/referrals",
+  "name": "referrals",
+  "desc": "When the user wants referral and affiliate programs or word of mouth, or asks what to reward, how much to pay, or which loop to start with: refer-a-friend incentives, commissions and payouts, partner ",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/referrals"
+ },
+ {
+  "id": "marketing/reverse-engineer-marketing",
+  "name": "reverse-engineer-marketing",
+  "desc": "When the user wants to know how another company grew and what to copy, or asks what a competitor did and when: a dated log of their moves against their traffic from public data, archives, job posts, r",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/reverse-engineer-marketing"
+ },
+ {
+  "id": "marketing/revops",
+  "name": "revops",
+  "desc": "When the user wants to design revenue operations, or asks when a lead is ready for sales or why sales and marketing disagree on lead quality: lifecycle stages, MQL and SQL, scoring, routing, handoff, ",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/revops"
+ },
+ {
+  "id": "marketing/sales-enablement",
+  "name": "sales-enablement",
+  "desc": "When the user wants sales collateral, or asks what to give a champion or rep, or how to answer an objection or make the case: decks, one-pagers, objection handling, demo scripts, talk tracks, battle c",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/sales-enablement"
+ },
+ {
+  "id": "marketing/schema",
+  "name": "schema",
+  "desc": "When the user wants to add, fix, or validate schema markup (JSON-LD), or asks which type fits a page or whether some markup is allowed: product, review, recipe, FAQ, rich result eligibility (FAQ no lo",
+  "category": "marketing",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/schema"
+ },
+ {
+  "id": "marketing/seo-audit",
+  "name": "seo-audit",
+  "desc": "When the user wants to audit or diagnose SEO, or asks why traffic dropped, a page won't rank, or whether a setup like canonicals, hreflang, or redirects is right: technical SEO, indexing, Google updat",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/seo-audit"
+ },
+ {
+  "id": "marketing/signup",
+  "name": "signup",
+  "desc": "When the user wants better signup, registration, and trial start flows, or asks which fields or steps to cut or whether to require a card: SSO and drop-off before an account exists. For what happens a",
+  "category": "marketing",
+  "templates": [
+   "affiliate"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/signup"
+ },
+ {
+  "id": "marketing/site-architecture",
+  "name": "site-architecture",
+  "desc": "When the user wants to plan or restructure a website, or asks which pages they need or where something belongs: hierarchy, navigation, URL structure, internal linking, website builders and migrations.",
+  "category": "marketing",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/site-architecture"
+ },
+ {
+  "id": "marketing/sms",
+  "name": "sms",
+  "desc": "When the user wants SMS, MMS, or WhatsApp marketing, or asks whether texting is worth it or a message is allowed: abandoned cart, win-back, and promo texts, WhatsApp templates and windows, TCPA and A2",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/sms"
+ },
+ {
+  "id": "marketing/social",
+  "name": "social",
+  "desc": "When the user wants organic social content for LinkedIn, X, Instagram, TikTok, or Facebook, or asks what to post, which format to favor, or from which account: posts, threads, carousels, short-form vi",
+  "category": "marketing",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/social"
+ },
+ {
+  "id": "marketing/video",
+  "name": "video",
+  "desc": "When the user wants to create video with AI tools or code, or asks which approach to use (screen recording, AI avatar, generated, or templated) or how to make videos repeatably: product demos, AI gene",
+  "category": "marketing",
+  "templates": [
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/coreyhaines31/marketingskills",
+  "license": "MIT",
+  "path": "worker/skills/marketing/video"
+ },
+ {
+  "id": "social-media/ai-image-editing",
+  "name": "ai-image-editing",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/ai-image-editing"
+ },
+ {
+  "id": "social-media/ai-music-and-sound",
+  "name": "ai-music-and-sound",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/ai-music-and-sound"
+ },
+ {
+  "id": "social-media/ai-search-optimization",
+  "name": "ai-search-optimization",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/ai-search-optimization"
+ },
+ {
+  "id": "social-media/ai-video",
+  "name": "ai-video",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/ai-video"
+ },
+ {
+  "id": "social-media/ai-voiceover",
+  "name": "ai-voiceover",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/ai-voiceover"
+ },
+ {
+  "id": "social-media/analytics-and-reporting",
+  "name": "analytics-and-reporting",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/analytics-and-reporting"
+ },
+ {
+  "id": "social-media/audience-research",
+  "name": "audience-research",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/audience-research"
+ },
+ {
+  "id": "social-media/batch-content-plan",
+  "name": "batch-content-plan",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/batch-content-plan"
+ },
+ {
+  "id": "social-media/before-after-and-transformation",
+  "name": "before-after-and-transformation",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/before-after-and-transformation"
+ },
+ {
+  "id": "social-media/behind-the-scenes-and-founder",
+  "name": "behind-the-scenes-and-founder",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/behind-the-scenes-and-founder"
+ },
+ {
+  "id": "social-media/brand-profile",
+  "name": "brand-profile",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/brand-profile"
+ },
+ {
+  "id": "social-media/campaign-and-launch-planning",
+  "name": "campaign-and-launch-planning",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/campaign-and-launch-planning"
+ },
+ {
+  "id": "social-media/canva",
+  "name": "canva",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/canva"
+ },
+ {
+  "id": "social-media/capcut",
+  "name": "capcut",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/capcut"
+ },
+ {
+  "id": "social-media/caption-writer",
+  "name": "caption-writer",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/caption-writer"
+ },
+ {
+  "id": "social-media/captions-and-clipping",
+  "name": "captions-and-clipping",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/captions-and-clipping"
+ },
+ {
+  "id": "social-media/carousel-writer",
+  "name": "carousel-writer",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/carousel-writer"
+ },
+ {
+  "id": "social-media/collabs-and-cross-promotion",
+  "name": "collabs-and-cross-promotion",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand",
+   "affiliate"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/collabs-and-cross-promotion"
+ },
+ {
+  "id": "social-media/community-management",
+  "name": "community-management",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/community-management"
+ },
+ {
+  "id": "social-media/competitor-analysis",
+  "name": "competitor-analysis",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/competitor-analysis"
+ },
+ {
+  "id": "social-media/content-audit",
+  "name": "content-audit",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/content-audit"
+ },
+ {
+  "id": "social-media/content-calendar",
+  "name": "content-calendar",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/content-calendar"
+ },
+ {
+  "id": "social-media/content-pillars",
+  "name": "content-pillars",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/content-pillars"
+ },
+ {
+  "id": "social-media/content-recycling",
+  "name": "content-recycling",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/content-recycling"
+ },
+ {
+  "id": "social-media/content-research-and-sourcing",
+  "name": "content-research-and-sourcing",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/content-research-and-sourcing"
+ },
+ {
+  "id": "social-media/contrarian-and-opinion",
+  "name": "contrarian-and-opinion",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/contrarian-and-opinion"
+ },
+ {
+  "id": "social-media/creator-monetization",
+  "name": "creator-monetization",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/creator-monetization"
+ },
+ {
+  "id": "social-media/crisis-and-moderation",
+  "name": "crisis-and-moderation",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/crisis-and-moderation"
+ },
+ {
+  "id": "social-media/cross-platform-repurposing",
+  "name": "cross-platform-repurposing",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand",
+   "affiliate"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/cross-platform-repurposing"
+ },
+ {
+  "id": "social-media/data-and-original-research",
+  "name": "data-and-original-research",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/data-and-original-research"
+ },
+ {
+  "id": "social-media/descript",
+  "name": "descript",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/descript"
+ },
+ {
+  "id": "social-media/design-and-templates",
+  "name": "design-and-templates",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/design-and-templates"
+ },
+ {
+  "id": "social-media/educational-content-and-how-to",
+  "name": "educational-content-and-how-to",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/educational-content-and-how-to"
+ },
+ {
+  "id": "social-media/email-and-newsletter",
+  "name": "email-and-newsletter",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/email-and-newsletter"
+ },
+ {
+  "id": "social-media/engagement-routine",
+  "name": "engagement-routine",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/engagement-routine"
+ },
+ {
+  "id": "social-media/experimentation-and-ab-testing",
+  "name": "experimentation-and-ab-testing",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/experimentation-and-ab-testing"
+ },
+ {
+  "id": "social-media/facebook-groups",
+  "name": "facebook-groups",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/facebook-groups"
+ },
+ {
+  "id": "social-media/facebook-strategy",
+  "name": "facebook-strategy",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/facebook-strategy"
+ },
+ {
+  "id": "social-media/flux",
+  "name": "flux",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/flux"
+ },
+ {
+  "id": "social-media/goals-and-kpis",
+  "name": "goals-and-kpis",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/goals-and-kpis"
+ },
+ {
+  "id": "social-media/hashtag-strategy",
+  "name": "hashtag-strategy",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/hashtag-strategy"
+ },
+ {
+  "id": "social-media/heygen",
+  "name": "heygen",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/heygen"
+ },
+ {
+  "id": "social-media/hook-writer",
+  "name": "hook-writer",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/hook-writer"
+ },
+ {
+  "id": "social-media/idea-generation-and-ideation",
+  "name": "idea-generation-and-ideation",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/idea-generation-and-ideation"
+ },
+ {
+  "id": "social-media/ideogram",
+  "name": "ideogram",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/ideogram"
+ },
+ {
+  "id": "social-media/image-prompt",
+  "name": "image-prompt",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/image-prompt"
+ },
+ {
+  "id": "social-media/infographic-and-data-viz",
+  "name": "infographic-and-data-viz",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/infographic-and-data-viz"
+ },
+ {
+  "id": "social-media/instagram-growth",
+  "name": "instagram-growth",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/instagram-growth"
+ },
+ {
+  "id": "social-media/instagram-reels-publishing",
+  "name": "instagram-reels-publishing",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/instagram-reels-publishing"
+ },
+ {
+  "id": "social-media/instagram-seo",
+  "name": "instagram-seo",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/instagram-seo"
+ },
+ {
+  "id": "social-media/interactive-content",
+  "name": "interactive-content",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/interactive-content"
+ },
+ {
+  "id": "social-media/kling",
+  "name": "kling",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/kling"
+ },
+ {
+  "id": "social-media/lead-magnets-and-funnels",
+  "name": "lead-magnets-and-funnels",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "affiliate"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/lead-magnets-and-funnels"
+ },
+ {
+  "id": "social-media/link-in-bio-and-traffic",
+  "name": "link-in-bio-and-traffic",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "affiliate"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/link-in-bio-and-traffic"
+ },
+ {
+  "id": "social-media/linkedin-company-pages",
+  "name": "linkedin-company-pages",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/linkedin-company-pages"
+ },
+ {
+  "id": "social-media/linkedin-growth",
+  "name": "linkedin-growth",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/linkedin-growth"
+ },
+ {
+  "id": "social-media/linkedin-post-writer",
+  "name": "linkedin-post-writer",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/linkedin-post-writer"
+ },
+ {
+  "id": "social-media/listicle-and-roundup",
+  "name": "listicle-and-roundup",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/listicle-and-roundup"
+ },
+ {
+  "id": "social-media/livestream-and-realtime",
+  "name": "livestream-and-realtime",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/livestream-and-realtime"
+ },
+ {
+  "id": "social-media/luma",
+  "name": "luma",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/luma"
+ },
+ {
+  "id": "social-media/meme-and-culture",
+  "name": "meme-and-culture",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/meme-and-culture"
+ },
+ {
+  "id": "social-media/nano-banana",
+  "name": "nano-banana",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/nano-banana"
+ },
+ {
+  "id": "social-media/opus-clip",
+  "name": "opus-clip",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/opus-clip"
+ },
+ {
+  "id": "social-media/pinterest-growth",
+  "name": "pinterest-growth",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/pinterest-growth"
+ },
+ {
+  "id": "social-media/pinterest-pin-design",
+  "name": "pinterest-pin-design",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand",
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/pinterest-pin-design"
+ },
+ {
+  "id": "social-media/pinterest-seo",
+  "name": "pinterest-seo",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/pinterest-seo"
+ },
+ {
+  "id": "social-media/platform-specs-and-validation",
+  "name": "platform-specs-and-validation",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/platform-specs-and-validation"
+ },
+ {
+  "id": "social-media/podcast-and-audiograms",
+  "name": "podcast-and-audiograms",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/podcast-and-audiograms"
+ },
+ {
+  "id": "social-media/profile-optimization",
+  "name": "profile-optimization",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/profile-optimization"
+ },
+ {
+  "id": "social-media/quote-cards-and-text-graphics",
+  "name": "quote-cards-and-text-graphics",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/quote-cards-and-text-graphics"
+ },
+ {
+  "id": "social-media/reddit-marketing",
+  "name": "reddit-marketing",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/reddit-marketing"
+ },
+ {
+  "id": "social-media/reels-script",
+  "name": "reels-script",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/reels-script"
+ },
+ {
+  "id": "social-media/reply-and-comment-writer",
+  "name": "reply-and-comment-writer",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/reply-and-comment-writer"
+ },
+ {
+  "id": "social-media/runway",
+  "name": "runway",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/runway"
+ },
+ {
+  "id": "social-media/scheduling-and-queue",
+  "name": "scheduling-and-queue",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/scheduling-and-queue"
+ },
+ {
+  "id": "social-media/scripting-and-storyboarding",
+  "name": "scripting-and-storyboarding",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/scripting-and-storyboarding"
+ },
+ {
+  "id": "social-media/seasonal-and-moment-marketing",
+  "name": "seasonal-and-moment-marketing",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/seasonal-and-moment-marketing"
+ },
+ {
+  "id": "social-media/short-form-video-script",
+  "name": "short-form-video-script",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/short-form-video-script"
+ },
+ {
+  "id": "social-media/social-proof-and-testimonials",
+  "name": "social-proof-and-testimonials",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/social-proof-and-testimonials"
+ },
+ {
+  "id": "social-media/social-selling-and-dm",
+  "name": "social-selling-and-dm",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "affiliate"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/social-selling-and-dm"
+ },
+ {
+  "id": "social-media/social-seo",
+  "name": "social-seo",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/social-seo"
+ },
+ {
+  "id": "social-media/social-strategy",
+  "name": "social-strategy",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/social-strategy"
+ },
+ {
+  "id": "social-media/story-writer",
+  "name": "story-writer",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/story-writer"
+ },
+ {
+  "id": "social-media/storytelling-and-narrative",
+  "name": "storytelling-and-narrative",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/storytelling-and-narrative"
+ },
+ {
+  "id": "social-media/suno",
+  "name": "suno",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/suno"
+ },
+ {
+  "id": "social-media/synthesia",
+  "name": "synthesia",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/synthesia"
+ },
+ {
+  "id": "social-media/talking-head-and-piece-to-camera",
+  "name": "talking-head-and-piece-to-camera",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/talking-head-and-piece-to-camera"
+ },
+ {
+  "id": "social-media/text-post-and-microblog",
+  "name": "text-post-and-microblog",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "affiliate"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/text-post-and-microblog"
+ },
+ {
+  "id": "social-media/thread-writer",
+  "name": "thread-writer",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/thread-writer"
+ },
+ {
+  "id": "social-media/threads-growth",
+  "name": "threads-growth",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/threads-growth"
+ },
+ {
+  "id": "social-media/threads-post",
+  "name": "threads-post",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand",
+   "affiliate",
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/threads-post"
+ },
+ {
+  "id": "social-media/thumbnail-design",
+  "name": "thumbnail-design",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/thumbnail-design"
+ },
+ {
+  "id": "social-media/tiktok-growth",
+  "name": "tiktok-growth",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/tiktok-growth"
+ },
+ {
+  "id": "social-media/tiktok-photo-mode",
+  "name": "tiktok-photo-mode",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/tiktok-photo-mode"
+ },
+ {
+  "id": "social-media/tiktok-script",
+  "name": "tiktok-script",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/tiktok-script"
+ },
+ {
+  "id": "social-media/tiktok-video-publishing",
+  "name": "tiktok-video-publishing",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/tiktok-video-publishing"
+ },
+ {
+  "id": "social-media/trend-jacking",
+  "name": "trend-jacking",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/trend-jacking"
+ },
+ {
+  "id": "social-media/ugc-and-influencer",
+  "name": "ugc-and-influencer",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/ugc-and-influencer"
+ },
+ {
+  "id": "social-media/veo-3",
+  "name": "veo-3",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/veo-3"
+ },
+ {
+  "id": "social-media/viral-reverse-engineering",
+  "name": "viral-reverse-engineering",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/viral-reverse-engineering"
+ },
+ {
+  "id": "social-media/voice-builder",
+  "name": "voice-builder",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/voice-builder"
+ },
+ {
+  "id": "social-media/writing-style-and-tone",
+  "name": "writing-style-and-tone",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/writing-style-and-tone"
+ },
+ {
+  "id": "social-media/x-growth",
+  "name": "x-growth",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "brand"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/x-growth"
+ },
+ {
+  "id": "social-media/youtube-long-form",
+  "name": "youtube-long-form",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/youtube-long-form"
+ },
+ {
+  "id": "social-media/youtube-publishing-and-metadata",
+  "name": "youtube-publishing-and-metadata",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/youtube-publishing-and-metadata"
+ },
+ {
+  "id": "social-media/youtube-shorts",
+  "name": "youtube-shorts",
+  "desc": ">-",
+  "category": "social-media",
+  "templates": [
+   "creator"
+  ],
+  "source": "https://github.com/social-media-skills/skills",
+  "license": "MIT",
+  "path": "worker/skills/social-media/youtube-shorts"
+ }
+]

@@ -2,6 +2,7 @@ mod auth;
 mod config;
 mod error;
 mod office;
+mod profile;
 mod routes;
 mod scheduler;
 mod social;
@@ -52,6 +53,8 @@ async fn main() -> anyhow::Result<()> {
         .route("/weather-proxy", get(routes::office::no_content))
         .route("/login", get(routes::office::login_page))
         .route("/login.html", get(routes::office::login_page))
+        .route("/onboarding", get(routes::office::onboarding_page))
+        .route("/onboarding.html", get(routes::office::onboarding_page))
         .nest("/api", routes::api::router())
         .nest_service("/app", ServeDir::new(config.web_dir.join("app")))
         .fallback_service(ServeDir::new(config.web_dir.join("office")))

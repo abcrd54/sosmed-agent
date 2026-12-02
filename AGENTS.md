@@ -9,13 +9,25 @@ Arsitektur lengkap: `PLAN.md`. Baca itu dulu sebelum bekerja.
 ```
 server/          Backend Rust (axum) — API, auth multi-user, scheduler, connector platform, shortlink
 web/office/      Office canvas (adaptasi UI My Virtual Office) — kantor pixel per user
-web/app/         Dashboard admin (login, konten, kalender, akun, affiliate, tugas Muse)
+web/app/         Dashboard admin (login, onboarding, konten, kalender, akun, affiliate, tugas Muse)
 worker/          Kanal kerja Muse AI — per user: inbox/<user>/<task-id>/ → outbox/<user>/<task-id>/
+worker/skills/   Skill library (SKILL.md packs dari GitHub, MIT) — mapping template di manifest.json
 reference/mvo/   Sumber My Virtual Office (AGPL) — referensi JANGAN diubah, JANGAN jadi dependensi langsung
 docs/            Dokumen keputusan & runbook
 PLAN.md          Rencana & arsitektur (dokumen hidup — update kalau ada perubahan)
 vo-data/         Data runtime lokal (SQLite, config, secrets) — JANGAN commit, JANGAN baca secrets
 ```
+
+## Skill library (worker/skills/)
+
+~165 skill packs (format `SKILL.md` standar agentskills.io) terpasang per kategori
+(`social-media/`, `marketing/`, `documents/`, `design/`), dipetakan ke template
+onboarding lewat `worker/skills/manifest.json` (field `templates`).
+- Saat mengerjakan task, **baca skill yang relevan** di `worker/skills/<kategori>/<skill>/SKILL.md`
+  sesuai template user (lihat brief task) — jangan menulis dari nol kalau skill-nya ada.
+- Skill = instruksi referensi. File hasil kerja tetap di `worker/outbox/<user>/<task-id>/`.
+- Jangan mengubah isi skill packs; kalau perlu penyesuaian, tulis di report.
+- Daftar lengkap: `worker/skills/INDEX.md`. Lisensi sumber: `worker/skills/licenses/`.
 
 ## Multi-user (WAJIB dipahami)
 

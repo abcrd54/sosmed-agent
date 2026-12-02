@@ -84,8 +84,15 @@ pub async fn save_config(
 
 // ---------- /api/agents ----------
 
-pub async fn get_roster(AuthUser(_user): AuthUser) -> Result<Response, ApiError> {
-    json_response(&office::roster())
+pub async fn get_roster(
+    AuthUser(user): AuthUser,
+    State(state): State<AppState>,
+) -> Result<Response, ApiError> {
+    let roles = {
+        let db = state.db();
+        office::effective_roles(&db, &user.id)?
+    };
+    json_response(&office::roster(&roles))
 }
 
 // ---------- /api/license (tanpa watermark — self-hosted penuh) ----------
@@ -131,11 +138,19 @@ pub async fn agent_chat(Query(_q): Query<ChatQuery>) -> Result<Response, ApiErro
 
 pub async fn vo_config(
     AuthUser(user): AuthUser,
-    State(_state): State<AppState>,
+    State(state): State<AppState>,
 ) -> Result<Response, ApiError> {
+    let name = {
+        let db = state.db();
+        match crate::profile::get_profile(&db, &user.id)? {
+            Some(p) if !p.office_name.is_empty() => p.office_name,
+            Some(p) if !p.brand_name.is_empty() => p.brand_name,
+            _ => format!("Office — {}", user.username),
+        }
+    };
     json_response(&json!({
         "office": {
-            "name": format!("Office — {}", user.username),
+            "name": name,
         },
         "features": {
             "pcMetrics": false,
@@ -150,9 +165,18 @@ pub async fn vo_config(
 // ---------- /login.html -> halaman login dashboard ----------
 
 pub async fn login_page(State(state): State<AppState>) -> Result<Response, ApiError> {
-    let path = state.inner.config.web_dir.join("app").join("login.html");
+    serve_app_page(&state, "login.html")
+}
+
+/// `/onboarding.html` -> wizard setup profil (template brand/affiliate/creator).
+pub async fn onboarding_page(State(state): State<AppState>) -> Result<Response, ApiError> {
+    serve_app_page(&state, "onboarding.html")
+}
+
+fn serve_app_page(state: &AppState, name: &str) -> Result<Response, ApiError> {
+    let path = state.inner.config.web_dir.join("app").join(name);
     let html = std::fs::read(&path)
-        .map_err(|e| ApiError::Internal(format!("login.html tidak ditemukan: {e}")))?;
+        .map_err(|e| ApiError::Internal(format!("{name} tidak ditemukan: {e}")))?;
     let mut resp = Response::new(Body::from(html));
     resp.headers_mut().insert(CONTENT_TYPE, HeaderValue::from_static("text/html; charset=utf-8"));
     Ok(resp)
@@ -166,8 +190,15 @@ pub async fn gateway_info() -> Result<Response, ApiError> {
 }
 
 /// `/agents-list` — roster untuk jendela chat & sidebar.
-pub async fn agents_list(AuthUser(_user): AuthUser) -> Result<Response, ApiError> {
-    json_response(&office::roster())
+pub async fn agents_list(
+    AuthUser(user): AuthUser,
+    State(state): State<AppState>,
+) -> Result<Response, ApiError> {
+    let roles = {
+        let db = state.db();
+        office::effective_roles(&db, &user.id)?
+    };
+    json_response(&office::roster(&roles))
 }
 
 /// `/api/agent-chat/can` — manifest capability chat per agent.

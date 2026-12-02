@@ -7,17 +7,19 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Map, Value};
 
 use crate::error::ApiError;
+use crate::profile::{self, Role};
 use crate::store::now;
 
 pub const DEFAULT_CONFIG: &str = include_str!("../assets/default-office-config.json");
 
-/// Peran agent di kantor: (id/statusKey, nama, role, emoji).
-pub const ROLES: &[(&str, &str, &str, &str)] = &[
-    ("muse", "Muse", "Content Creator", "🎨"),
-    ("publisher", "Publisher", "Publishing & scheduling", "📤"),
-    ("analyst", "Analyst", "Analytics & reporting", "📊"),
-    ("affiliate", "Affilo", "Affiliate & links", "🔗"),
-];
+/// Role efektif user: dari profil onboarding (template brand/affiliate/creator),
+/// atau default bila belum onboarding.
+pub fn effective_roles(conn: &Connection, user_id: &str) -> Result<Vec<Role>, ApiError> {
+    match profile::get_profile(conn, user_id)? {
+        Some(p) if !p.roles.is_empty() => Ok(p.roles),
+        _ => Ok(profile::default_roles()),
+    }
+}
 
 // ---------- rev token (FNV-1a 64, stabil antar proses) ----------
 
@@ -63,24 +65,24 @@ fn appearance_for(id: &str) -> Value {
     })
 }
 
-pub fn role_agents() -> Value {
-    let colors = ["#427bff", "#3ecf8e", "#f5b83d", "#f4645f"];
+pub fn role_agents(roles: &[Role]) -> Value {
+    let colors = ["#427bff", "#3ecf8e", "#f5b83d", "#f4645f", "#8f6cff", "#26c6da"];
     Value::Array(
-        ROLES
+        roles
             .iter()
             .enumerate()
-            .map(|(i, (id, name, role, emoji))| {
-                let gender = if (fnv64(id.as_bytes()) >> 2).is_multiple_of(2) { "F" } else { "M" };
+            .map(|(i, r)| {
+                let gender = if (fnv64(r.id.as_bytes()) >> 2).is_multiple_of(2) { "F" } else { "M" };
                 json!({
-                    "id": id,
-                    "statusKey": id,
-                    "name": name,
-                    "role": role,
-                    "emoji": emoji,
+                    "id": r.id,
+                    "statusKey": r.id,
+                    "name": r.name,
+                    "role": r.desc,
+                    "emoji": r.emoji,
                     "color": colors[i % colors.len()],
                     "gender": gender,
                     "branch": "UNASSIGNED",
-                    "appearance": appearance_for(id),
+                    "appearance": appearance_for(&r.id),
                 })
             })
             .collect(),
@@ -88,17 +90,17 @@ pub fn role_agents() -> Value {
 }
 
 /// Roster untuk `GET /api/agents` (bentuk mengikuti kontrak MVO).
-pub fn roster() -> Value {
+pub fn roster(roles: &[Role]) -> Value {
     let ts = now();
-    let agents: Vec<Value> = ROLES
+    let agents: Vec<Value> = roles
         .iter()
-        .map(|(id, name, role, emoji)| {
+        .map(|r| {
             json!({
-                "id": id,
-                "statusKey": id,
+                "id": r.id,
+                "statusKey": r.id,
                 "providerKind": "office-agent",
                 "providerType": "role",
-                "providerAgentId": id,
+                "providerAgentId": r.id,
                 "provider": "office-agent",
                 "capabilities": {},
                 "workspace": "",
@@ -107,9 +109,9 @@ pub fn roster() -> Value {
                 "connectionState": "connected",
                 "lastSeenAt": ts,
                 "offlineSince": 0,
-                "name": name,
-                "emoji": emoji,
-                "role": role,
+                "name": r.name,
+                "emoji": r.emoji,
+                "role": r.desc,
             })
         })
         .collect();
@@ -135,7 +137,7 @@ pub fn load_config(conn: &Connection, user_id: &str) -> Result<(Value, String), 
         None => {
             let mut cfg: Value = serde_json::from_str(DEFAULT_CONFIG)
                 .map_err(|e| ApiError::Internal(format!("default config rusak: {e}")))?;
-            cfg["agents"] = role_agents();
+            cfg["agents"] = role_agents(&effective_roles(conn, user_id)?);
             Ok((cfg, "0".into()))
         }
     }
@@ -171,76 +173,55 @@ fn entry(state: &str, task: &str) -> Value {
     })
 }
 
-/// Presence dibangun dari data nyata: tasks (Muse channel) + status konten.
+/// Presence dibangun dari data nyata: tasks (Muse channel) + status konten,
+/// untuk setiap role dari profil onboarding user.
 pub fn presence(conn: &Connection, user_id: &str) -> Result<Value, ApiError> {
+    let roles = effective_roles(conn, user_id)?;
     let tasks = crate::tasks::list_tasks(conn, user_id, None, None)?;
     let content = crate::social::list_content(conn, user_id, None, None)?;
 
-    let is_muse_kind = |k: &str| matches!(k, "content" | "other" | "publish");
-    let find_active = |kinds: &dyn Fn(&str) -> bool| {
-        tasks
-            .iter()
-            .find(|t| kinds(&t.kind) && t.status == "in_progress")
-            .map(|t| t.title.clone())
-    };
-    let count_pending = |kinds: &dyn Fn(&str) -> bool| {
-        tasks.iter().filter(|t| kinds(&t.kind) && t.status == "pending").count()
-    };
-
     let mut map = Map::new();
+    for r in &roles {
+        let handles = |k: &str| r.kinds.iter().any(|x| x == k);
 
-    // Muse — channel kerja (brief content/other/publish)
-    let muse_fn = |k: &str| is_muse_kind(k);
-    map.insert(
-        "muse".into(),
-        match find_active(&muse_fn) {
-            Some(title) => entry("working", &title),
+        let e = match tasks
+            .iter()
+            .find(|t| handles(&t.kind) && t.status == "in_progress")
+        {
+            Some(t) => entry("working", &t.title),
             None => {
-                let n = count_pending(&muse_fn);
-                if n > 0 {
-                    entry("idle", &format!("{n} brief menunggu"))
-                } else {
+                let pending = tasks
+                    .iter()
+                    .filter(|t| handles(&t.kind) && t.status == "pending")
+                    .count();
+                if pending > 0 {
+                    entry("idle", &format!("{pending} brief menunggu"))
+                } else if r.kinds.iter().any(|k| k == "publish") {
+                    // Publisher: pantau status konten
+                    match content.iter().find(|c| c.status == "publishing") {
+                        Some(c) => entry("working", &format!("Publish: {}", c.title)),
+                        None => {
+                            let n = content.iter().filter(|c| c.status == "scheduled").count();
+                            if n > 0 {
+                                entry("idle", &format!("{n} konten terjadwal"))
+                            } else {
+                                entry("idle", "Jadwal kosong")
+                            }
+                        }
+                    }
+                } else if handles("analytics") {
+                    entry("idle", "Memantau performa")
+                } else if handles("affiliate") {
+                    entry("idle", "Mengelola link & komisi")
+                } else if handles("content") {
                     entry("idle", "Siap menerima brief")
-                }
-            }
-        },
-    );
-
-    // Publisher — konten yang sedang/siap terbit
-    map.insert(
-        "publisher".into(),
-        match content.iter().find(|c| c.status == "publishing") {
-            Some(c) => entry("working", &format!("Publish: {}", c.title)),
-            None => {
-                let n = content.iter().filter(|c| c.status == "scheduled").count();
-                if n > 0 {
-                    entry("idle", &format!("{n} konten terjadwal"))
                 } else {
-                    entry("idle", "Jadwal kosong")
+                    entry("idle", "Standby")
                 }
             }
-        },
-    );
-
-    // Analyst — task analytics
-    let ana_fn = |k: &str| k == "analytics";
-    map.insert(
-        "analyst".into(),
-        match find_active(&ana_fn) {
-            Some(title) => entry("working", &title),
-            None => entry("idle", "Memantau performa"),
-        },
-    );
-
-    // Affiliate — task affiliate
-    let aff_fn = |k: &str| k == "affiliate";
-    map.insert(
-        "affiliate".into(),
-        match find_active(&aff_fn) {
-            Some(title) => entry("working", &title),
-            None => entry("idle", "Mengelola link & komisi"),
-        },
-    );
+        };
+        map.insert(r.id.clone(), e);
+    }
 
     map.insert("_meetings".into(), json!([]));
     Ok(Value::Object(map))

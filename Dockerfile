@@ -7,6 +7,7 @@ FROM rust:1-alpine AS build
 RUN apk add --no-cache musl-dev
 WORKDIR /build
 COPY server/ server/
+COPY worker/skills/manifest.json worker/skills/manifest.json
 RUN cd server && cargo build --release && strip target/release/office-agent-server
 
 FROM alpine:3

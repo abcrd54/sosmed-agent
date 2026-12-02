@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Setup — Office Agent</title>
+  <link rel="stylesheet" href="/app/style.css">
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="card auth-card" style="max-width:640px">
+      <h1>Setup kantor kamu</h1>
+      <p class="muted">Pilih template yang sesuai — agent &amp; skill Muse akan
+        disesuaikan otomatis. Bisa diubah kapan saja.</p>
+
+      <form id="onboard-form">
+        <div class="row" style="gap:1rem">
+          <div style="flex:1;min-width:220px">
+            <label for="o-office">Nama kantor</label>
+            <input id="o-office" placeholder="mis. Kantor Pusat">
+          </div>
+          <div style="flex:1;min-width:220px">
+            <label for="o-brand">Nama brand / usaha</label>
+            <input id="o-brand" placeholder="mis. Kopi Senja">
+          </div>
+        </div>
+
+        <hr class="sep">
+        <label>Template <span class="muted">(bisa lebih dari satu)</span></label>
+        <div id="template-list" class="cards" style="grid-template-columns:1fr;gap:.6rem"></div>
+
+        <hr class="sep">
+        <label>Platform sosmed aktif <span class="muted">(minimal satu)</span></label>
+        <div class="row" id="platform-list" style="gap:.75rem"></div>
+
+        <hr class="sep">
+        <button class="btn" type="submit" style="width:100%">Simpan &amp; buka kantor →</button>
+      </form>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <script src="/app/onboarding.js"></script>
+</body>
+</html>

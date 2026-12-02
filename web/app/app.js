@@ -266,7 +266,30 @@ $("#conversion-form").addEventListener("submit", async (e) => {
 });
 
 // ---------- Tugas Muse ----------
+let profileSkills = [];
+
+async function loadSkills() {
+  try {
+    const r = await fetch("/api/profile");
+    const d = await r.json();
+    const profile = d.ok ? d.result : null;
+    profileSkills = (profile && profile.skills) || [];
+    $("#skills-panel").hidden = profileSkills.length === 0;
+    $("#skill-list").innerHTML = profileSkills.map((s) =>
+      `<button class="btn secondary small" data-skill="${s.id}">${s.name}</button>`).join("");
+    $$("[data-skill]").forEach((b) => b.addEventListener("click", () => {
+      const s = profileSkills.find((x) => x.id === b.dataset.skill);
+      if (!s) return;
+      $("#t-title").value = s.name;
+      $("#t-brief").value = s.brief;
+      $("#t-title").focus();
+      toast(`Skill "${s.name}" dimuat ke form tugas`, false);
+    }));
+  } catch (e) { /* profil belum ada */ }
+}
+
 async function loadTugas() {
+  loadSkills();
   const tasks = await api("GET", "/api/tasks");
   $("#task-table").innerHTML = tasks.map((t) => `
     <tr>
