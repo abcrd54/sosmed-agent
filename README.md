@@ -74,6 +74,8 @@ Office Agent menggabungkan tiga hal:
 
 ### Development
 
+**Prasyarat:** Rust ≥ 1.85 (server pakai `edition = "2024"`).
+
 ```bash
 git clone https://github.com/abcrd54/sosmed-agent.git
 cd sosmed-agent/server
@@ -123,8 +125,7 @@ Data persisten di `./vo-data/` (mount ke SD/USB di STB untuk ruang lega).
 - Upload asset dinetralkan (anti path traversal), dibatasi 100MB
 - Publish hanya lewat **API resmi platform** — tanpa browser automation
 
-Untuk akses publik: wajib **HTTPS** (reverse proxy / Cloudflare Tunnel) dan
-pertimbangkan `VO_ALLOWED_HOSTS` style allowlist.
+Untuk akses publik: wajib **HTTPS** (reverse proxy / Cloudflare Tunnel).
 
 ## 🗺️ Roadmap
 
