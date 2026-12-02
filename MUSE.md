@@ -27,11 +27,14 @@ Platform (STB, server Rust) ──────────────┘
 ## 2. Loop kerja (wajib ikuti)
 
 1. **Terima brief** — cek `worker/inbox/<user>/<task-id>/brief.md`, atau
-   daftar task lewat CLI:
+   daftar task lewat CLI. **Autentikasi pakai agent token** (`VO_TOKEN`,
+   dibuat user di dashboard → tab *Connect Muse*; cara lengkap:
+   `docs/MUSE-CONNECT.md`):
    ```bash
-   VO_URL=<alamat server> VO_USER=<username-service> VO_PASS=<pass> \
+   VO_URL=<alamat server> VO_TOKEN=<agent-token muse_…> \
      python worker/scripts/task.py list --status pending
    ```
+   (Fallback dev: `VO_USER`/`VO_PASS` login cookie bila `VO_TOKEN` kosong.)
 2. **Klaim** — `python worker/scripts/task.py claim --task-id <id>` (status
    jadi `in_progress`; di kantor, role-mu tampil `working`).
 3. **Kerjakan** — pakai skill library (§3). Hasil file taruh di
@@ -88,8 +91,10 @@ output tetap ditulis sendiri ke outbox.
 
 - Semua script `worker/scripts/*.py`: `--help` jelas, output JSON
   `{"ok":true,"result":...}` / `{"ok":false,"error":"..."}`, exit code 0/1.
-- Task API (dipakai `task.py`): `GET/PATCH /api/tasks`, `POST /api/tasks/<id>/complete`
-  (butuh login user; envelope `{ok, result|error}`).
+- Task API (dipakai `task.py`): `GET/PATCH /api/tasks`, `POST /api/tasks/<id>/complete`,
+  `GET/POST /api/assets` (butuh sesi login **atau** agent token via
+  `Authorization: Bearer <VO_TOKEN>`; envelope `{ok, result|error}`). Agent
+  token hanya berlaku untuk Task API + assets — endpoint lain tetap sesi browser.
 - Database: `server/migrations/` (embedded) — tambah migrasi baru, jangan ubah
   yang sudah commit. Skema social: accounts, content, tasks, assets,
   affiliate (links/clicks/conversions), analytics, user_profile, office_config.

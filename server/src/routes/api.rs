@@ -15,6 +15,7 @@ pub fn router() -> Router<AppState> {
         .nest("/auth", super::auth::router())
         .nest("/tasks", super::tasks::router())
         .nest("/assets", super::assets::router())
+        .nest("/agent-tokens", super::agent_tokens::router())
         .nest("/profile", super::profile::router())
         .route("/office-config", get(super::office::get_config).post(super::office::save_config))
         .route("/agents", get(super::office::get_roster))

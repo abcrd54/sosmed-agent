@@ -78,7 +78,14 @@ Keputusan: **self-hosted bersama** (satu instalasi STB untuk beberapa user),
   `worker/outbox/<username>/<task-id>/`. Brief, hasil, dan konfirmasi tidak bercampur.
 - **Office per user**: tiap user punya kantor virtual & agent-nya sendiri
   (config office di-scope `user_id`, menyusul di fase frontend).
-- **Token platform** (OAuth IG/TikTok/YT) milik per user, disimpan terpisah per akun.
+- **Token platform** (OAuth IG/TikTok/YT) milik per user. **Keputusan BYO-Muse
+  (2026-12-02):** kredensial konektor platform disimpan **di sisi Muse user**,
+  bukan di server — server tak pernah jadi honeypot token semua user. Kolom
+  `accounts.auth_json` dibiarkan kosong untuk model ini (metadata non-rahasia saja).
+- **Agent token per user** (tabel `agent_tokens`): Muse terhubung pakai token
+  (scoped Task API + assets, revocable, hash SHA-256 di DB), **bukan** password
+  user. Dibuat/dicabut lewat dashboard *Connect Muse* (cookie-only, anti-eskalasi).
+  Lihat `docs/MUSE-CONNECT.md`.
 - **Scheduler global**, tapi antrian publish per user (konten membawa `user_id`).
 - **Skala**: SQLite row-level cukup untuk puluhan user di STB. Kalau suatu saat jadi
   SaaS publik: pertimbangkan DB per user + review AGPL lagi.
@@ -138,6 +145,7 @@ TikTok Content Posting API. OAuth per akun. Butuh akun developer per platform (P
 | **7. Platform lain** | TikTok, YouTube, FB, Threads | ⬜ Muse AI |
 | **8. Office canvas** | UI MVO utuh di `web/office/` (office canvas 2D/3D, editor, studio, office life) + endpoint protokol MVO: `/api/office-config` (rev + conflict), `/api/agents`, `/status` presence per user dari data nyata (tasks+content), `/vo-config`, `/api/license` | ✅ |
 | **9. Deploy hybrid** | Dockerfile musl ARM64 + compose (siap build); Tailscale STB ⇄ VM Muse; sinkronisasi worker | 🟡 siap diuji di STB |
+| **10. BYO-Muse connect** | Agent token per user (generate/revoke) + extractor `AgentOrUser` (Task API + assets), dashboard *Connect Muse*, `task.py` pakai `VO_TOKEN`, `docs/MUSE-CONNECT.md` | ✅ |
 
 ## 4. Keputusan teknis
 

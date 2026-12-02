@@ -126,3 +126,8 @@ button.btn.small { padding: .3rem .7rem; font-size: .82rem; }
 .row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
 .mono { font-family: ui-monospace, Consolas, monospace; font-size: .82rem; }
 hr.sep { border: 0; border-top: 1px solid var(--line); margin: 1.1rem 0; }
+pre.code {
+  font-family: ui-monospace, Consolas, monospace; font-size: .8rem;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+  padding: .8rem 1rem; overflow-x: auto; white-space: pre; line-height: 1.5;
+}

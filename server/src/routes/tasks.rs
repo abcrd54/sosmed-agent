@@ -7,7 +7,7 @@ use axum::{Json, Router};
 use serde::Deserialize;
 
 use super::AppState;
-use crate::auth::AuthUser;
+use crate::auth::AgentOrUser;
 use crate::error::{ok, ApiError};
 use crate::tasks::{self, TaskCompleteInput, TaskInput};
 use crate::worker;
@@ -49,7 +49,7 @@ fn validate(input: &TaskInput) -> Result<(), ApiError> {
 }
 
 async fn list(
-    AuthUser(user): AuthUser,
+    AgentOrUser(user): AgentOrUser,
     State(state): State<AppState>,
     Query(q): Query<ListQuery>,
 ) -> Result<axum::response::Response, ApiError> {
@@ -63,7 +63,7 @@ async fn list(
 }
 
 async fn create(
-    AuthUser(user): AuthUser,
+    AgentOrUser(user): AgentOrUser,
     State(state): State<AppState>,
     Json(input): Json<TaskInput>,
 ) -> Result<axum::response::Response, ApiError> {
@@ -79,7 +79,7 @@ async fn create(
 }
 
 async fn get_one(
-    AuthUser(user): AuthUser,
+    AgentOrUser(user): AgentOrUser,
     State(state): State<AppState>,
     Path(p): Path<IdPath>,
 ) -> Result<axum::response::Response, ApiError> {
@@ -91,7 +91,7 @@ async fn get_one(
 }
 
 async fn update(
-    AuthUser(user): AuthUser,
+    AgentOrUser(user): AgentOrUser,
     State(state): State<AppState>,
     Path(p): Path<IdPath>,
     Json(input): Json<TaskInput>,
@@ -111,7 +111,7 @@ async fn update(
 }
 
 async fn complete(
-    AuthUser(user): AuthUser,
+    AgentOrUser(user): AgentOrUser,
     State(state): State<AppState>,
     Path(p): Path<IdPath>,
     Json(input): Json<TaskCompleteInput>,

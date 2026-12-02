@@ -25,6 +25,7 @@ const MIGRATIONS: &[(&str, &str)] = &[
     ("0002_tasks.sql", include_str!("../migrations/0002_tasks.sql")),
     ("0003_office_config.sql", include_str!("../migrations/0003_office_config.sql")),
     ("0004_user_profile.sql", include_str!("../migrations/0004_user_profile.sql")),
+    ("0005_agent_tokens.sql", include_str!("../migrations/0005_agent_tokens.sql")),
 ];
 
 fn migrate(conn: &Connection) -> Result<()> {

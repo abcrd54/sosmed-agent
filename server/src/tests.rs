@@ -65,6 +65,31 @@ fn isolasi_data_antar_user() {
 }
 
 #[test]
+fn agent_token_roundtrip_dan_isolasi() {
+    let (conn, path) = temp_db();
+    let alice = auth::create_user(&conn, "alice", "password123").unwrap();
+    let bob = auth::create_user(&conn, "bob", "password123").unwrap();
+
+    let (meta, raw) = auth::create_agent_token(&conn, &alice.id, "Muse VM").unwrap();
+    assert!(raw.starts_with(auth::AGENT_TOKEN_PREFIX));
+    // token mentah memetakan ke alice
+    assert_eq!(auth::agent_token_user(&conn, &raw).unwrap().id, alice.id);
+    // token asing tidak dikenal
+    assert!(auth::agent_token_user(&conn, "muse_bukantoken").is_none());
+    // list berisi 1 token (metadata saja, tanpa hash/mentah)
+    let list = auth::list_agent_tokens(&conn, &alice.id).unwrap();
+    assert_eq!(list.len(), 1);
+    assert_eq!(list[0].id, meta.id);
+    assert!(list[0].revoked_at.is_none());
+    // bob tidak bisa mencabut token alice
+    assert!(!auth::revoke_agent_token(&conn, &bob.id, &meta.id).unwrap());
+    // alice cabut → token tak berlaku lagi
+    assert!(auth::revoke_agent_token(&conn, &alice.id, &meta.id).unwrap());
+    assert!(auth::agent_token_user(&conn, &raw).is_none());
+    cleanup(path);
+}
+
+#[test]
 fn rate_limiter_memblokir_setelah_batas() {
     let lim = crate::auth::RateLimiter::new();
     for _ in 0..10 {

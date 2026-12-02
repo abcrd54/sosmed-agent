@@ -12,7 +12,7 @@ use axum::Router;
 use serde::Deserialize;
 
 use super::AppState;
-use crate::auth::AuthUser;
+use crate::auth::AgentOrUser;
 use crate::error::{ok, ApiError};
 use crate::social;
 
@@ -80,7 +80,7 @@ fn mime_for(name: &str) -> &'static str {
 }
 
 async fn list(
-    AuthUser(user): AuthUser,
+    AgentOrUser(user): AgentOrUser,
     State(state): State<AppState>,
     Query(q): Query<ListQuery>,
 ) -> Result<axum::response::Response, ApiError> {
@@ -93,7 +93,7 @@ async fn list(
 }
 
 async fn upload(
-    AuthUser(user): AuthUser,
+    AgentOrUser(user): AgentOrUser,
     State(state): State<AppState>,
     Query(q): Query<UploadQuery>,
     body: Bytes,
@@ -131,7 +131,7 @@ async fn upload(
 }
 
 async fn download(
-    AuthUser(user): AuthUser,
+    AgentOrUser(user): AgentOrUser,
     State(state): State<AppState>,
     Path(p): Path<IdPath>,
 ) -> Result<axum::response::Response, ApiError> {
