@@ -128,7 +128,7 @@ TikTok Content Posting API. OAuth per akun. Butuh akun developer per platform (P
 
 | Fase | Isi | Status |
 |---|---|---|
-| **0. Fondasi** | Copy MVO ke `reference/mvo`, restrukturisasi repo, dokumentasi AGENTS.md/README | ✅ |
+| **0. Fondasi** | Repo berdiri sendiri (tanpa checkout referensi), restrukturisasi, dokumentasi AGENTS.md/README/MUSE.md | ✅ |
 | **1. Backend Rust skeleton** | `server/` axum + SQLite: auth multi-user (Argon2 + sesi + isolasi per user), schema social layer, CRUD accounts/content, calendar, affiliate shortlink + klik tracking, analytics summary, scheduler stub | ✅ smoke test lulus |
 | **2. Muse Work Channel** | Task API (list/create/claim/complete) + mirror brief/report ke `worker/inbox\|outbox/<user>/<task-id>/` + CLI `worker/scripts/task.py` | ✅ |
 | **3. Frontend MVP** | `web/` — login, dashboard, konten, kalender editorial, akun, affiliate (+konversi), tugas Muse | ✅ |
