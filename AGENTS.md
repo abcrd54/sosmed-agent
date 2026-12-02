@@ -8,7 +8,8 @@ Arsitektur lengkap: `PLAN.md`. Baca itu dulu sebelum bekerja.
 
 ```
 server/          Backend Rust (axum) — API, auth multi-user, scheduler, connector platform, shortlink
-web/             Frontend (adaptasi My Virtual Office) — office canvas per user, dashboard, calendar
+web/office/      Office canvas (adaptasi UI My Virtual Office) — kantor pixel per user
+web/app/         Dashboard admin (login, konten, kalender, akun, affiliate, tugas Muse)
 worker/          Kanal kerja Muse AI — per user: inbox/<user>/<task-id>/ → outbox/<user>/<task-id>/
 reference/mvo/   Sumber My Virtual Office (AGPL) — referensi JANGAN diubah, JANGAN jadi dependensi langsung
 docs/            Dokumen keputusan & runbook

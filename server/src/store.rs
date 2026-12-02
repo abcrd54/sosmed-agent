@@ -23,6 +23,7 @@ pub fn open(db_path: &Path) -> Result<Connection> {
 const MIGRATIONS: &[(&str, &str)] = &[
     ("0001_social.sql", include_str!("../migrations/0001_social.sql")),
     ("0002_tasks.sql", include_str!("../migrations/0002_tasks.sql")),
+    ("0003_office_config.sql", include_str!("../migrations/0003_office_config.sql")),
 ];
 
 fn migrate(conn: &Connection) -> Result<()> {

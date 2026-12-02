@@ -135,7 +135,7 @@ TikTok Content Posting API. OAuth per akun. Butuh akun developer per platform (P
 | **5. Scheduling & multi-akun** | Scheduler → task `publish` idempoten untuk Muse; konten `scheduled` → `publishing` → `published` via task complete | ✅ |
 | **6. Affiliate & analytics lengkap** | Shortlink + klik, konversi/komisi, stats per link, summary | ✅ (insights platform menyusul via Muse) |
 | **7. Platform lain** | TikTok, YouTube, FB, Threads | ⬜ Muse AI |
-| **8. Office canvas** | Port renderer kantor MVO + presence/status agent per user | ⬜ menyusul |
+| **8. Office canvas** | UI MVO utuh di `web/office/` (office canvas 2D/3D, editor, studio, office life) + endpoint protokol MVO: `/api/office-config` (rev + conflict), `/api/agents`, `/status` presence per user dari data nyata (tasks+content), `/vo-config`, `/api/license` | ✅ |
 | **9. Deploy hybrid** | Dockerfile musl ARM64 + compose (siap build); Tailscale STB ⇄ VM Muse; sinkronisasi worker | 🟡 siap diuji di STB |
 
 ## 4. Keputusan teknis

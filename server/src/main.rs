@@ -1,6 +1,7 @@
 mod auth;
 mod config;
 mod error;
+mod office;
 mod routes;
 mod scheduler;
 mod social;
@@ -41,8 +42,14 @@ async fn main() -> anyhow::Result<()> {
     let app = Router::new()
         .route("/health", get(health))
         .route("/l/{code}", get(routes::shortlink::redirect))
+        .route("/status", get(routes::office::status))
+        .route("/agent-chat", get(routes::office::agent_chat))
+        .route("/vo-config", get(routes::office::vo_config))
+        .route("/login", get(routes::office::login_page))
+        .route("/login.html", get(routes::office::login_page))
         .nest("/api", routes::api::router())
-        .fallback_service(ServeDir::new(&config.web_dir))
+        .nest_service("/app", ServeDir::new(config.web_dir.join("app")))
+        .fallback_service(ServeDir::new(config.web_dir.join("office")))
         .layer(TraceLayer::new_for_http())
         .with_state(state);
 

@@ -25,7 +25,11 @@ impl From<rusqlite::Error> for ApiError {
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
         let (status, msg) = match &self {
-            ApiError::Unauthorized(m) => (StatusCode::UNAUTHORIZED, m.clone()),
+            // "auth_required" = kontrak frontend MVO (vo-auth.js redirect ke /login.html)
+            ApiError::Unauthorized(m) => {
+                tracing::debug!(detail = %m, "unauthorized");
+                (StatusCode::UNAUTHORIZED, "auth_required".to_string())
+            }
             ApiError::NotFound(m) => (StatusCode::NOT_FOUND, m.clone()),
             ApiError::BadRequest(m) => (StatusCode::BAD_REQUEST, m.clone()),
             ApiError::Conflict(m) => (StatusCode::CONFLICT, m.clone()),
