@@ -59,6 +59,11 @@
 }
 .sm-head .sm-brand { font: var(--vo-pixel-md, .75rem) var(--sm-pix); letter-spacing: .04em; color: var(--sm-text); }
 .sm-head .sm-brand span { color: var(--sm-accent); }
+.sm-head .sm-ws {
+  background: var(--sm-panel2); color: var(--sm-text);
+  border: 2px solid var(--sm-line2); border-radius: var(--vo-radius-xs, 4px);
+  padding: .3rem .5rem; font: inherit; font-size: .82rem; max-width: 220px;
+}
 .sm-head .sm-who { color: var(--sm-muted); margin-left: auto; font-size: .82rem; }
 .sm-head .sm-x {
   background: none; border: 0; color: var(--sm-muted); font-size: 1.4rem;

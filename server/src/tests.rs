@@ -5,6 +5,32 @@ use crate::auth;
 use crate::social;
 use crate::store;
 use crate::tasks;
+use crate::workspace;
+
+/// Buat workspace (project) default untuk test.
+fn mk_ws(conn: &rusqlite::Connection, user_id: &str, name: &str) -> String {
+    workspace::create_workspace(
+        conn,
+        user_id,
+        &workspace::WorkspaceInput {
+            name: name.into(),
+            templates: vec!["brand".into()],
+            platforms: vec!["instagram".into()],
+        },
+    )
+    .unwrap()
+    .id
+}
+
+fn acc_input(handle: &str) -> social::AccountInput {
+    social::AccountInput {
+        platform: "instagram".into(),
+        handle: handle.into(),
+        display_name: String::new(),
+        brand: String::new(),
+        status: None,
+    }
+}
 
 fn temp_db() -> (rusqlite::Connection, std::path::PathBuf) {
     let path = std::env::temp_dir().join(format!("oa-test-{}.db", uuid::Uuid::new_v4()));
@@ -40,27 +66,59 @@ fn isolasi_data_antar_user() {
     let (conn, path) = temp_db();
     let alice = auth::create_user(&conn, "alice", "password123").unwrap();
     let bob = auth::create_user(&conn, "bob", "password123").unwrap();
+    let ws_a = mk_ws(&conn, &alice.id, "Brand A");
+    let ws_b = mk_ws(&conn, &bob.id, "Brand B");
 
-    let acc = social::create_account(
+    let acc = social::create_account(&conn, &alice.id, &ws_a, &acc_input("@alicebrand")).unwrap();
+
+    // Workspace Bob tidak melihat akun workspace Alice
+    assert!(social::list_accounts(&conn, &ws_b).unwrap().is_empty());
+    assert!(social::get_account(&conn, &ws_b, &acc.id).unwrap().is_none());
+    // Tidak bisa dihapus dari scope workspace lain
+    assert!(!social::delete_account(&conn, &ws_b, &acc.id).unwrap());
+    // Workspace Alice tetap punya
+    assert!(social::get_account(&conn, &ws_a, &acc.id).unwrap().is_some());
+    cleanup(path);
+}
+
+#[test]
+fn isolasi_antar_project_user_sama() {
+    let (conn, path) = temp_db();
+    let user = auth::create_user(&conn, "alice", "password123").unwrap();
+    // Satu user, dua project (brand) berbeda.
+    let ws1 = mk_ws(&conn, &user.id, "Brand Satu");
+    let ws2 = mk_ws(&conn, &user.id, "Brand Dua");
+
+    let acc1 = social::create_account(&conn, &user.id, &ws1, &acc_input("@satu")).unwrap();
+    let _acc2 = social::create_account(&conn, &user.id, &ws2, &acc_input("@dua")).unwrap();
+
+    // Tiap project hanya melihat akunnya sendiri (tak bocor meski user sama).
+    assert_eq!(social::list_accounts(&conn, &ws1).unwrap().len(), 1);
+    assert_eq!(social::list_accounts(&conn, &ws2).unwrap().len(), 1);
+    assert!(social::get_account(&conn, &ws2, &acc1.id).unwrap().is_none());
+
+    // Konten juga ter-scope project.
+    social::create_content(
         &conn,
-        &alice.id,
-        &social::AccountInput {
-            platform: "instagram".into(),
-            handle: "@alicebrand".into(),
-            display_name: String::new(),
-            brand: String::new(),
+        &user.id,
+        &ws1,
+        &social::ContentInput {
+            account_id: acc1.id.clone(),
+            kind: "image".into(),
+            title: "Konten Brand Satu".into(),
+            caption: String::new(),
+            hashtags: String::new(),
             status: None,
+            scheduled_at: None,
+            source_task_id: None,
         },
     )
     .unwrap();
+    assert_eq!(social::list_content(&conn, &ws1, None, None).unwrap().len(), 1);
+    assert!(social::list_content(&conn, &ws2, None, None).unwrap().is_empty());
 
-    // Bob tidak melihat akun Alice
-    assert!(social::list_accounts(&conn, &bob.id).unwrap().is_empty());
-    assert!(social::get_account(&conn, &bob.id, &acc.id).unwrap().is_none());
-    // Bob tidak bisa mengubah/menghapus akun Alice
-    assert!(social::delete_account(&conn, &bob.id, &acc.id).unwrap() == false);
-    // Alice tetap punya
-    assert!(social::get_account(&conn, &alice.id, &acc.id).unwrap().is_some());
+    // List workspace user = 2.
+    assert_eq!(workspace::list_workspaces(&conn, &user.id).unwrap().len(), 2);
     cleanup(path);
 }
 
@@ -118,21 +176,12 @@ fn template_roles_gabungan_dan_dedupe() {
 fn task_publish_menyelesaikan_konten() {
     let (conn, path) = temp_db();
     let alice = auth::create_user(&conn, "alice", "password123").unwrap();
-    let acc = social::create_account(
-        &conn,
-        &alice.id,
-        &social::AccountInput {
-            platform: "instagram".into(),
-            handle: "@alicebrand".into(),
-            display_name: String::new(),
-            brand: String::new(),
-            status: None,
-        },
-    )
-    .unwrap();
+    let ws = mk_ws(&conn, &alice.id, "Brand A");
+    let acc = social::create_account(&conn, &alice.id, &ws, &acc_input("@alicebrand")).unwrap();
     let content = social::create_content(
         &conn,
         &alice.id,
+        &ws,
         &social::ContentInput {
             account_id: acc.id.clone(),
             kind: "image".into(),
@@ -155,6 +204,7 @@ fn task_publish_menyelesaikan_konten() {
             brief: Some("publish ke IG".into()),
             status: None,
             content_id: Some(content.id.clone()),
+            workspace_id: Some(ws.clone()),
         },
     )
     .unwrap();

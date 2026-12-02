@@ -47,7 +47,8 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from task import Api, _die  # noqa: E402  (reuse klien + helper error task.py)
 
-GRAPH = "https://graph.facebook.com"
+# Base Graph API — bisa dioverride (mis. untuk uji lokal dengan mock server).
+GRAPH = os.environ.get("META_GRAPH_BASE", "https://graph.facebook.com").rstrip("/")
 
 
 def _extract_payload(brief: str) -> dict:

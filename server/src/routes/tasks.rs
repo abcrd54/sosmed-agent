@@ -23,6 +23,7 @@ pub fn router() -> Router<AppState> {
 struct ListQuery {
     status: Option<String>,
     kind: Option<String>,
+    workspace_id: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -59,6 +60,7 @@ async fn list(
         &user.id,
         q.status.as_deref(),
         q.kind.as_deref(),
+        q.workspace_id.as_deref(),
     )?))
 }
 

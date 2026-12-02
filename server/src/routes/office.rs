@@ -10,7 +10,7 @@ use serde::Deserialize;
 use serde_json::json;
 
 use super::AppState;
-use crate::auth::AuthUser;
+use crate::auth::WorkspaceUser;
 use crate::error::ApiError;
 use crate::office;
 
@@ -25,12 +25,12 @@ fn json_response(value: &serde_json::Value) -> Result<Response, ApiError> {
 // ---------- /api/office-config ----------
 
 pub async fn get_config(
-    AuthUser(user): AuthUser,
+    WorkspaceUser { workspace_id, .. }: WorkspaceUser,
     State(state): State<AppState>,
 ) -> Result<Response, ApiError> {
     let (cfg, rev) = {
         let db = state.db();
-        office::load_config(&db, &user.id)?
+        office::load_config(&db, &workspace_id)?
     };
     let mut resp = json_response(&cfg)?;
     if let Ok(v) = HeaderValue::from_str(&rev) {
@@ -40,7 +40,7 @@ pub async fn get_config(
 }
 
 pub async fn save_config(
-    AuthUser(user): AuthUser,
+    WorkspaceUser { workspace_id, .. }: WorkspaceUser,
     State(state): State<AppState>,
     headers: HeaderMap,
     body: axum::body::Bytes,
@@ -58,7 +58,7 @@ pub async fn save_config(
 
     let (current_cfg, current_rev) = {
         let db = state.db();
-        office::load_config(&db, &user.id)?
+        office::load_config(&db, &workspace_id)?
     };
 
     // Protokol optimistik MVO: base rev beda = conflict (browser merge lalu kirim ulang).
@@ -76,7 +76,7 @@ pub async fn save_config(
 
     let rev = {
         let db = state.db();
-        office::save_config(&db, &user.id, &cfg)?
+        office::save_config(&db, &workspace_id, &cfg)?
     };
     let mut resp = json_response(&json!({ "ok": true, "rev": rev }))?;
     if let Ok(v) = HeaderValue::from_str(&rev) {
@@ -88,12 +88,12 @@ pub async fn save_config(
 // ---------- /api/agents ----------
 
 pub async fn get_roster(
-    AuthUser(user): AuthUser,
+    WorkspaceUser { workspace_id, .. }: WorkspaceUser,
     State(state): State<AppState>,
 ) -> Result<Response, ApiError> {
     let roles = {
         let db = state.db();
-        office::effective_roles(&db, &user.id)?
+        office::effective_roles(&db, &workspace_id)?
     };
     json_response(&office::roster(&roles))
 }
@@ -111,12 +111,12 @@ pub async fn license() -> Result<Response, ApiError> {
 // ---------- /status (presence) ----------
 
 pub async fn status(
-    AuthUser(user): AuthUser,
+    WorkspaceUser { user, workspace_id }: WorkspaceUser,
     State(state): State<AppState>,
 ) -> Result<Response, ApiError> {
     let presence = {
         let db = state.db();
-        office::presence(&db, &user.id)?
+        office::presence(&db, &user.id, &workspace_id)?
     };
     json_response(&presence)
 }
@@ -140,14 +140,13 @@ pub async fn agent_chat(Query(_q): Query<ChatQuery>) -> Result<Response, ApiErro
 // ---------- /vo-config (minimal untuk branding & fitur) ----------
 
 pub async fn vo_config(
-    AuthUser(user): AuthUser,
+    WorkspaceUser { user, workspace_id }: WorkspaceUser,
     State(state): State<AppState>,
 ) -> Result<Response, ApiError> {
     let name = {
         let db = state.db();
-        match crate::profile::get_profile(&db, &user.id)? {
-            Some(p) if !p.office_name.is_empty() => p.office_name,
-            Some(p) if !p.brand_name.is_empty() => p.brand_name,
+        match crate::workspace::workspace_name(&db, &workspace_id) {
+            Some(n) if !n.is_empty() => n,
             _ => format!("Office — {}", user.username),
         }
     };
@@ -194,12 +193,12 @@ pub async fn gateway_info() -> Result<Response, ApiError> {
 
 /// `/agents-list` — roster untuk jendela chat & sidebar.
 pub async fn agents_list(
-    AuthUser(user): AuthUser,
+    WorkspaceUser { workspace_id, .. }: WorkspaceUser,
     State(state): State<AppState>,
 ) -> Result<Response, ApiError> {
     let roles = {
         let db = state.db();
-        office::effective_roles(&db, &user.id)?
+        office::effective_roles(&db, &workspace_id)?
     };
     json_response(&office::roster(&roles))
 }

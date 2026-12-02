@@ -6,6 +6,7 @@ pub mod office;
 pub mod profile;
 pub mod shortlink;
 pub mod tasks;
+pub mod workspaces;
 
 use std::sync::{Arc, Mutex};
 

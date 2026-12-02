@@ -7,18 +7,14 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Map, Value};
 
 use crate::error::ApiError;
-use crate::profile::{self, Role};
+use crate::profile::Role;
 use crate::store::now;
 
 pub const DEFAULT_CONFIG: &str = include_str!("../assets/default-office-config.json");
 
-/// Role efektif user: dari profil onboarding (template brand/affiliate/creator),
-/// atau default bila belum onboarding.
-pub fn effective_roles(conn: &Connection, user_id: &str) -> Result<Vec<Role>, ApiError> {
-    match profile::get_profile(conn, user_id)? {
-        Some(p) if !p.roles.is_empty() => Ok(p.roles),
-        _ => Ok(profile::default_roles()),
-    }
+/// Role efektif workspace (project): dari template yang dipilih, atau default.
+pub fn effective_roles(conn: &Connection, workspace_id: &str) -> Result<Vec<Role>, ApiError> {
+    crate::workspace::workspace_roles(conn, workspace_id)
 }
 
 // ---------- rev token (FNV-1a 64, stabil antar proses) ----------
@@ -120,11 +116,11 @@ pub fn roster(roles: &[Role]) -> Value {
 
 // ---------- office config per user ----------
 
-pub fn load_config(conn: &Connection, user_id: &str) -> Result<(Value, String), ApiError> {
+pub fn load_config(conn: &Connection, workspace_id: &str) -> Result<(Value, String), ApiError> {
     let saved: Option<(String, String)> = conn
         .query_row(
-            "SELECT json, rev FROM office_config WHERE user_id = ?1",
-            params![user_id],
+            "SELECT json, rev FROM workspace_office_config WHERE workspace_id = ?1",
+            params![workspace_id],
             |r| Ok((r.get(0)?, r.get(1)?)),
         )
         .optional()?;
@@ -137,7 +133,7 @@ pub fn load_config(conn: &Connection, user_id: &str) -> Result<(Value, String), 
         None => {
             let mut cfg: Value = serde_json::from_str(DEFAULT_CONFIG)
                 .map_err(|e| ApiError::Internal(format!("default config rusak: {e}")))?;
-            cfg["agents"] = role_agents(&effective_roles(conn, user_id)?);
+            cfg["agents"] = role_agents(&effective_roles(conn, workspace_id)?);
             Ok((cfg, "0".into()))
         }
     }
@@ -145,16 +141,16 @@ pub fn load_config(conn: &Connection, user_id: &str) -> Result<(Value, String), 
 
 pub fn save_config(
     conn: &Connection,
-    user_id: &str,
+    workspace_id: &str,
     cfg: &Value,
 ) -> Result<String, ApiError> {
     let s = serde_json::to_string(cfg)
         .map_err(|e| ApiError::Internal(format!("serialisasi config gagal: {e}")))?;
     let rev = rev_of(s.as_bytes());
     conn.execute(
-        "INSERT INTO office_config (user_id, json, rev, updated_at) VALUES (?1, ?2, ?3, ?4)
-         ON CONFLICT(user_id) DO UPDATE SET json = ?2, rev = ?3, updated_at = ?4",
-        params![user_id, s, rev, now()],
+        "INSERT INTO workspace_office_config (workspace_id, json, rev, updated_at) VALUES (?1, ?2, ?3, ?4)
+         ON CONFLICT(workspace_id) DO UPDATE SET json = ?2, rev = ?3, updated_at = ?4",
+        params![workspace_id, s, rev, now()],
     )?;
     Ok(rev)
 }
@@ -175,10 +171,10 @@ fn entry(state: &str, task: &str) -> Value {
 
 /// Presence dibangun dari data nyata: tasks (Muse channel) + status konten,
 /// untuk setiap role dari profil onboarding user.
-pub fn presence(conn: &Connection, user_id: &str) -> Result<Value, ApiError> {
-    let roles = effective_roles(conn, user_id)?;
-    let tasks = crate::tasks::list_tasks(conn, user_id, None, None)?;
-    let content = crate::social::list_content(conn, user_id, None, None)?;
+pub fn presence(conn: &Connection, user_id: &str, workspace_id: &str) -> Result<Value, ApiError> {
+    let roles = effective_roles(conn, workspace_id)?;
+    let tasks = crate::tasks::list_tasks(conn, user_id, None, None, Some(workspace_id))?;
+    let content = crate::social::list_content(conn, workspace_id, None, None)?;
 
     let mut map = Map::new();
     for r in &roles {

@@ -9,6 +9,7 @@ mod social;
 mod store;
 mod tasks;
 mod worker;
+mod workspace;
 
 #[cfg(test)]
 mod tests;

@@ -1,5 +1,6 @@
 //! Domain types + query untuk social data layer (accounts, content, affiliate, analytics).
-//! SEMUA query di-scope per `user_id` — isolasi data antar user (lihat PLAN.md §0).
+//! Data brand di-scope per `workspace_id` (project/brand). Beberapa jalur internal
+//! (asset upload oleh Muse, scheduler, penyelesaian task) tetap per `user_id`.
 
 use rusqlite::{params, Connection, OptionalExtension, Row};
 use serde::{Deserialize, Serialize};
@@ -51,36 +52,39 @@ fn row_to_account(row: &Row) -> rusqlite::Result<Account> {
     })
 }
 
-pub fn list_accounts(conn: &Connection, user_id: &str) -> rusqlite::Result<Vec<Account>> {
-    let sql =
-        format!("SELECT {ACCOUNT_COLS} FROM accounts WHERE user_id = ?1 ORDER BY brand, platform, handle");
+pub fn list_accounts(conn: &Connection, workspace_id: &str) -> rusqlite::Result<Vec<Account>> {
+    let sql = format!(
+        "SELECT {ACCOUNT_COLS} FROM accounts WHERE workspace_id = ?1 ORDER BY brand, platform, handle"
+    );
     let mut stmt = conn.prepare(&sql)?;
-    let rows = stmt.query_map(params![user_id], row_to_account)?;
+    let rows = stmt.query_map(params![workspace_id], row_to_account)?;
     rows.collect()
 }
 
 pub fn get_account(
     conn: &Connection,
-    user_id: &str,
+    workspace_id: &str,
     id: &str,
 ) -> rusqlite::Result<Option<Account>> {
-    let sql = format!("SELECT {ACCOUNT_COLS} FROM accounts WHERE id = ?1 AND user_id = ?2");
-    conn.query_row(&sql, params![id, user_id], row_to_account).optional()
+    let sql = format!("SELECT {ACCOUNT_COLS} FROM accounts WHERE id = ?1 AND workspace_id = ?2");
+    conn.query_row(&sql, params![id, workspace_id], row_to_account).optional()
 }
 
 pub fn create_account(
     conn: &Connection,
     user_id: &str,
+    workspace_id: &str,
     input: &AccountInput,
 ) -> Result<Account, ApiError> {
     let ts = now();
     let id = uuid::Uuid::new_v4().to_string();
     conn.execute(
-        "INSERT INTO accounts (id, user_id, platform, handle, display_name, brand, status, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8)",
+        "INSERT INTO accounts (id, user_id, workspace_id, platform, handle, display_name, brand, status, created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9)",
         params![
             id,
             user_id,
+            workspace_id,
             input.platform,
             input.handle,
             input.display_name,
@@ -97,23 +101,23 @@ pub fn create_account(
         }
         other => other.into(),
     })?;
-    get_account(conn, user_id, &id)?
+    get_account(conn, workspace_id, &id)?
         .ok_or_else(|| ApiError::Internal("akun baru tidak ditemukan".into()))
 }
 
 pub fn update_account(
     conn: &Connection,
-    user_id: &str,
+    workspace_id: &str,
     id: &str,
     input: &AccountInput,
 ) -> rusqlite::Result<Option<Account>> {
     let n = conn.execute(
         "UPDATE accounts SET platform=?3, handle=?4, display_name=?5, brand=?6,
             status=COALESCE(?7, status), updated_at=?8
-         WHERE id=?1 AND user_id=?2",
+         WHERE id=?1 AND workspace_id=?2",
         params![
             id,
-            user_id,
+            workspace_id,
             input.platform,
             input.handle,
             input.display_name,
@@ -125,13 +129,13 @@ pub fn update_account(
     if n == 0 {
         return Ok(None);
     }
-    get_account(conn, user_id, id)
+    get_account(conn, workspace_id, id)
 }
 
-pub fn delete_account(conn: &Connection, user_id: &str, id: &str) -> rusqlite::Result<bool> {
+pub fn delete_account(conn: &Connection, workspace_id: &str, id: &str) -> rusqlite::Result<bool> {
     Ok(conn.execute(
-        "DELETE FROM accounts WHERE id=?1 AND user_id=?2",
-        params![id, user_id],
+        "DELETE FROM accounts WHERE id=?1 AND workspace_id=?2",
+        params![id, workspace_id],
     )? > 0)
 }
 
@@ -153,6 +157,7 @@ pub struct Content {
     pub source_task_id: Option<String>,
     pub created_at: i64,
     pub updated_at: i64,
+    pub workspace_id: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -189,7 +194,7 @@ pub const CONTENT_STATUSES: &[&str] = &[
 ];
 
 const CONTENT_COLS: &str = "id, user_id, account_id, kind, title, caption, hashtags, status,
-    scheduled_at, published_at, external_id, source_task_id, created_at, updated_at";
+    scheduled_at, published_at, external_id, source_task_id, created_at, updated_at, workspace_id";
 
 fn row_to_content(row: &Row) -> rusqlite::Result<Content> {
     Ok(Content {
@@ -207,25 +212,37 @@ fn row_to_content(row: &Row) -> rusqlite::Result<Content> {
         source_task_id: row.get(11)?,
         created_at: row.get(12)?,
         updated_at: row.get(13)?,
+        workspace_id: row.get(14)?,
     })
 }
 
 pub fn list_content(
     conn: &Connection,
-    user_id: &str,
+    workspace_id: &str,
     status: Option<&str>,
     account_id: Option<&str>,
 ) -> rusqlite::Result<Vec<Content>> {
     let sql = format!(
         "SELECT {CONTENT_COLS} FROM content
-         WHERE user_id = ?1 AND (?2 IS NULL OR status = ?2) AND (?3 IS NULL OR account_id = ?3)
+         WHERE workspace_id = ?1 AND (?2 IS NULL OR status = ?2) AND (?3 IS NULL OR account_id = ?3)
          ORDER BY COALESCE(scheduled_at, created_at) DESC"
     );
     let mut stmt = conn.prepare(&sql)?;
-    let rows = stmt.query_map(params![user_id, status, account_id], row_to_content)?;
+    let rows = stmt.query_map(params![workspace_id, status, account_id], row_to_content)?;
     rows.collect()
 }
 
+/// Ambil konten dalam scope workspace (dipakai handler browser).
+pub fn get_content_ws(
+    conn: &Connection,
+    workspace_id: &str,
+    id: &str,
+) -> rusqlite::Result<Option<Content>> {
+    let sql = format!("SELECT {CONTENT_COLS} FROM content WHERE id = ?1 AND workspace_id = ?2");
+    conn.query_row(&sql, params![id, workspace_id], row_to_content).optional()
+}
+
+/// Ambil konten dalam scope user (dipakai jalur asset/Muse yang user-level).
 pub fn get_content(
     conn: &Connection,
     user_id: &str,
@@ -238,21 +255,23 @@ pub fn get_content(
 pub fn create_content(
     conn: &Connection,
     user_id: &str,
+    workspace_id: &str,
     input: &ContentInput,
 ) -> Result<Content, ApiError> {
-    // Account harus milik user yang sama.
-    if get_account(conn, user_id, &input.account_id)?.is_none() {
+    // Account harus ada di workspace yang sama.
+    if get_account(conn, workspace_id, &input.account_id)?.is_none() {
         return Err(ApiError::BadRequest("account_id tidak ditemukan".into()));
     }
     let ts = now();
     let id = uuid::Uuid::new_v4().to_string();
     conn.execute(
-        "INSERT INTO content (id, user_id, account_id, kind, title, caption, hashtags, status,
+        "INSERT INTO content (id, user_id, workspace_id, account_id, kind, title, caption, hashtags, status,
             scheduled_at, source_task_id, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11)",
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?12)",
         params![
             id,
             user_id,
+            workspace_id,
             input.account_id,
             input.kind,
             input.title,
@@ -264,13 +283,13 @@ pub fn create_content(
             ts
         ],
     )?;
-    get_content(conn, user_id, &id)?
+    get_content_ws(conn, workspace_id, &id)?
         .ok_or_else(|| ApiError::Internal("konten baru tidak ditemukan".into()))
 }
 
 pub fn update_content(
     conn: &Connection,
-    user_id: &str,
+    workspace_id: &str,
     id: &str,
     input: &ContentInput,
 ) -> rusqlite::Result<Option<Content>> {
@@ -281,10 +300,10 @@ pub fn update_content(
             published_at=CASE WHEN ?8 = 'published' AND published_at IS NULL THEN ?11 ELSE published_at END,
             source_task_id=COALESCE(?10, source_task_id),
             updated_at=?11
-         WHERE id=?1 AND user_id=?2",
+         WHERE id=?1 AND workspace_id=?2",
         params![
             id,
-            user_id,
+            workspace_id,
             input.account_id,
             input.kind,
             input.title,
@@ -299,26 +318,26 @@ pub fn update_content(
     if n == 0 {
         return Ok(None);
     }
-    get_content(conn, user_id, id)
+    get_content_ws(conn, workspace_id, id)
 }
 
 pub fn content_in_range(
     conn: &Connection,
-    user_id: &str,
+    workspace_id: &str,
     from: i64,
     to: i64,
 ) -> rusqlite::Result<Vec<Content>> {
     let sql = format!(
         "SELECT {CONTENT_COLS} FROM content
-         WHERE user_id = ?1 AND scheduled_at IS NOT NULL AND scheduled_at BETWEEN ?2 AND ?3
+         WHERE workspace_id = ?1 AND scheduled_at IS NOT NULL AND scheduled_at BETWEEN ?2 AND ?3
          ORDER BY scheduled_at"
     );
     let mut stmt = conn.prepare(&sql)?;
-    let rows = stmt.query_map(params![user_id, from, to], row_to_content)?;
+    let rows = stmt.query_map(params![workspace_id, from, to], row_to_content)?;
     rows.collect()
 }
 
-/// Konten jatuh tempo SEMUA user (dipakai scheduler global).
+/// Konten jatuh tempo SEMUA user/workspace (dipakai scheduler global).
 pub fn due_content(conn: &Connection, at: i64) -> rusqlite::Result<Vec<Content>> {
     let sql = format!(
         "SELECT {CONTENT_COLS} FROM content
@@ -371,24 +390,25 @@ fn row_to_link(row: &Row) -> rusqlite::Result<AffiliateLink> {
     })
 }
 
-pub fn list_links(conn: &Connection, user_id: &str) -> rusqlite::Result<Vec<AffiliateLink>> {
-    let sql =
-        format!("SELECT {LINK_COLS} FROM affiliate_links WHERE user_id = ?1 ORDER BY created_at DESC");
+pub fn list_links(conn: &Connection, workspace_id: &str) -> rusqlite::Result<Vec<AffiliateLink>> {
+    let sql = format!(
+        "SELECT {LINK_COLS} FROM affiliate_links WHERE workspace_id = ?1 ORDER BY created_at DESC"
+    );
     let mut stmt = conn.prepare(&sql)?;
-    let rows = stmt.query_map(params![user_id], row_to_link)?;
+    let rows = stmt.query_map(params![workspace_id], row_to_link)?;
     rows.collect()
 }
 
 pub fn get_link(
     conn: &Connection,
-    user_id: &str,
+    workspace_id: &str,
     id: &str,
 ) -> rusqlite::Result<Option<AffiliateLink>> {
-    let sql = format!("SELECT {LINK_COLS} FROM affiliate_links WHERE id = ?1 AND user_id = ?2");
-    conn.query_row(&sql, params![id, user_id], row_to_link).optional()
+    let sql = format!("SELECT {LINK_COLS} FROM affiliate_links WHERE id = ?1 AND workspace_id = ?2");
+    conn.query_row(&sql, params![id, workspace_id], row_to_link).optional()
 }
 
-/// Lookup publik untuk shortlink `/l/<code>` — tidak di-scope user.
+/// Lookup publik untuk shortlink `/l/<code>` — tidak di-scope.
 pub fn get_link_by_code(conn: &Connection, code: &str) -> rusqlite::Result<Option<AffiliateLink>> {
     let sql = format!("SELECT {LINK_COLS} FROM affiliate_links WHERE code = ?1");
     conn.query_row(&sql, params![code], row_to_link).optional()
@@ -397,6 +417,7 @@ pub fn get_link_by_code(conn: &Connection, code: &str) -> rusqlite::Result<Optio
 pub fn create_link(
     conn: &Connection,
     user_id: &str,
+    workspace_id: &str,
     input: &LinkInput,
 ) -> Result<AffiliateLink, ApiError> {
     let ts = now();
@@ -416,11 +437,11 @@ pub fn create_link(
         return Err(ApiError::Conflict("kode shortlink sudah dipakai".into()));
     }
     conn.execute(
-        "INSERT INTO affiliate_links (id, user_id, program_id, code, target_url, label, content_id, created_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-        params![id, user_id, input.program_id, code, input.target_url, input.label, input.content_id, ts],
+        "INSERT INTO affiliate_links (id, user_id, workspace_id, program_id, code, target_url, label, content_id, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+        params![id, user_id, workspace_id, input.program_id, code, input.target_url, input.label, input.content_id, ts],
     )?;
-    get_link(conn, user_id, &id)?
+    get_link(conn, workspace_id, &id)?
         .ok_or_else(|| ApiError::Internal("link baru tidak ditemukan".into()))
 }
 
@@ -438,10 +459,10 @@ pub fn log_click(conn: &Connection, link_id: &str, referer: &str, ua: &str) -> r
 
 pub fn link_stats(
     conn: &Connection,
-    user_id: &str,
+    workspace_id: &str,
     link_id: &str,
 ) -> Result<serde_json::Value, ApiError> {
-    if get_link(conn, user_id, link_id)?.is_none() {
+    if get_link(conn, workspace_id, link_id)?.is_none() {
         return Err(ApiError::NotFound("link tidak ditemukan".into()));
     }
     let clicks: i64 = conn.query_row(
@@ -450,14 +471,14 @@ pub fn link_stats(
         |r| r.get(0),
     )?;
     let conversions: i64 = conn.query_row(
-        "SELECT COUNT(*) FROM conversions WHERE link_id = ?1 AND user_id = ?2",
-        params![link_id, user_id],
+        "SELECT COUNT(*) FROM conversions WHERE link_id = ?1 AND workspace_id = ?2",
+        params![link_id, workspace_id],
         |r| r.get(0),
     )?;
     let commission: f64 = conn.query_row(
         "SELECT COALESCE(SUM(commission), 0) FROM conversions
-         WHERE link_id = ?1 AND user_id = ?2 AND status = 'confirmed'",
-        params![link_id, user_id],
+         WHERE link_id = ?1 AND workspace_id = ?2 AND status = 'confirmed'",
+        params![link_id, workspace_id],
         |r| r.get(0),
     )?;
     Ok(serde_json::json!({
@@ -520,37 +541,39 @@ fn row_to_conversion(row: &Row) -> rusqlite::Result<Conversion> {
 
 pub fn list_conversions(
     conn: &Connection,
-    user_id: &str,
+    workspace_id: &str,
     link_id: Option<&str>,
 ) -> rusqlite::Result<Vec<Conversion>> {
     let sql = format!(
         "SELECT {CONV_COLS} FROM conversions
-         WHERE user_id = ?1 AND (?2 IS NULL OR link_id = ?2)
+         WHERE workspace_id = ?1 AND (?2 IS NULL OR link_id = ?2)
          ORDER BY ts DESC"
     );
     let mut stmt = conn.prepare(&sql)?;
-    let rows = stmt.query_map(params![user_id, link_id], row_to_conversion)?;
+    let rows = stmt.query_map(params![workspace_id, link_id], row_to_conversion)?;
     rows.collect()
 }
 
 pub fn create_conversion(
     conn: &Connection,
     user_id: &str,
+    workspace_id: &str,
     input: &ConversionInput,
 ) -> Result<Conversion, ApiError> {
-    // Link (kalau ada) harus milik user yang sama.
+    // Link (kalau ada) harus di workspace yang sama.
     if let Some(link_id) = &input.link_id
-        && get_link(conn, user_id, link_id)?.is_none() {
+        && get_link(conn, workspace_id, link_id)?.is_none() {
             return Err(ApiError::BadRequest("link_id tidak ditemukan".into()));
         }
     let ts = now();
     let id = uuid::Uuid::new_v4().to_string();
     conn.execute(
-        "INSERT INTO conversions (id, user_id, link_id, kind, amount, commission, status, note, ts)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+        "INSERT INTO conversions (id, user_id, workspace_id, link_id, kind, amount, commission, status, note, ts)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
         params![
             id,
             user_id,
+            workspace_id,
             input.link_id,
             input.kind,
             input.amount,
@@ -561,14 +584,14 @@ pub fn create_conversion(
         ],
     )?;
     conn.query_row(
-        &format!("SELECT {CONV_COLS} FROM conversions WHERE id = ?1 AND user_id = ?2"),
-        params![id, user_id],
+        &format!("SELECT {CONV_COLS} FROM conversions WHERE id = ?1 AND workspace_id = ?2"),
+        params![id, workspace_id],
         row_to_conversion,
     )
     .map_err(ApiError::from)
 }
 
-// ---------- Assets ----------
+// ---------- Assets (user-level: diakses Muse via agent token) ----------
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Asset {
@@ -632,7 +655,7 @@ pub fn list_assets(
     rows.collect()
 }
 
-// ---------- Helper status konten (dipakai scheduler & task publish) ----------
+// ---------- Helper status konten (user-level: scheduler & task publish) ----------
 
 pub fn set_content_status(
     conn: &Connection,
@@ -646,39 +669,39 @@ pub fn set_content_status(
     )? > 0)
 }
 
-// ---------- Analytics ----------
+// ---------- Analytics (per workspace) ----------
 
 pub fn analytics_summary(
     conn: &Connection,
-    user_id: &str,
+    workspace_id: &str,
 ) -> Result<serde_json::Value, ApiError> {
     let by_status: Vec<(String, i64)> = {
         let mut stmt = conn.prepare(
-            "SELECT status, COUNT(*) FROM content WHERE user_id = ?1 GROUP BY status ORDER BY status",
+            "SELECT status, COUNT(*) FROM content WHERE workspace_id = ?1 GROUP BY status ORDER BY status",
         )?;
-        let rows = stmt.query_map(params![user_id], |r| Ok((r.get(0)?, r.get(1)?)))?;
+        let rows = stmt.query_map(params![workspace_id], |r| Ok((r.get(0)?, r.get(1)?)))?;
         rows.collect::<rusqlite::Result<_>>()?
     };
     let clicks: i64 = conn.query_row(
         "SELECT COUNT(*) FROM link_clicks lc
-         JOIN affiliate_links l ON l.id = lc.link_id WHERE l.user_id = ?1",
-        params![user_id],
+         JOIN affiliate_links l ON l.id = lc.link_id WHERE l.workspace_id = ?1",
+        params![workspace_id],
         |r| r.get(0),
     )?;
     let conversions: i64 = conn.query_row(
-        "SELECT COUNT(*) FROM conversions WHERE user_id = ?1",
-        params![user_id],
+        "SELECT COUNT(*) FROM conversions WHERE workspace_id = ?1",
+        params![workspace_id],
         |r| r.get(0),
     )?;
     let commission: f64 = conn.query_row(
         "SELECT COALESCE(SUM(commission), 0) FROM conversions
-         WHERE user_id = ?1 AND status = 'confirmed'",
-        params![user_id],
+         WHERE workspace_id = ?1 AND status = 'confirmed'",
+        params![workspace_id],
         |r| r.get(0),
     )?;
     let accounts: i64 = conn.query_row(
-        "SELECT COUNT(*) FROM accounts WHERE user_id = ?1",
-        params![user_id],
+        "SELECT COUNT(*) FROM accounts WHERE workspace_id = ?1",
+        params![workspace_id],
         |r| r.get(0),
     )?;
 

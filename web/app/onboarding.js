@@ -35,12 +35,9 @@ const PREVIEW = {
 };
 
 async function init() {
-  let catalog, profile;
+  let catalog;
   try {
-    [catalog, profile] = await Promise.all([
-      api("GET", "/api/profile/catalog"),
-      api("GET", "/api/profile").catch(() => null),
-    ]);
+    catalog = await api("GET", "/api/profile/catalog");
   } catch (e) { toast(e.message); return; }
 
   // Kartu template (+ skill pack terpasang per template)
@@ -68,16 +65,6 @@ async function init() {
       <input type="checkbox" data-plat="${esc(p)}" style="width:auto"> ${esc(p)}
     </label>`).join("");
 
-  // Prefill bila profil sudah ada (mode edit)
-  if (profile) {
-    $("#o-office").value = profile.office_name || "";
-    $("#o-brand").value = profile.brand_name || "";
-    (profile.templates || []).forEach((t) => selectedTemplates.add(t));
-    (profile.platforms || []).forEach((p) => selectedPlatforms.add(p));
-    document.querySelectorAll("[data-tpl]").forEach((c) => (c.checked = selectedTemplates.has(c.dataset.tpl)));
-    document.querySelectorAll("[data-plat]").forEach((c) => (c.checked = selectedPlatforms.has(c.dataset.plat)));
-  }
-
   document.querySelectorAll("[data-tpl]").forEach((c) =>
     c.addEventListener("change", () => {
       c.checked ? selectedTemplates.add(c.dataset.tpl) : selectedTemplates.delete(c.dataset.tpl);
@@ -90,16 +77,17 @@ async function init() {
 
 $("#onboard-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const name = $("#o-name").value.trim();
+  if (!name) return toast("Isi nama project");
   if (selectedTemplates.size === 0) return toast("Pilih minimal satu template");
   if (selectedPlatforms.size === 0) return toast("Pilih minimal satu platform");
   try {
-    await api("POST", "/api/profile", {
+    await api("POST", "/api/workspaces", {
+      name,
       templates: [...selectedTemplates],
       platforms: [...selectedPlatforms],
-      office_name: $("#o-office").value.trim(),
-      brand_name: $("#o-brand").value.trim(),
     });
-    toast("Profil tersimpan!", false);
+    toast("Project dibuat!", false);
     setTimeout(() => (location.href = "/"), 600);
   } catch (err) { toast(err.message); }
 });

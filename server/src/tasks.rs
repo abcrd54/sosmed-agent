@@ -23,6 +23,7 @@ pub struct Task {
     pub result: String,
     pub created_at: i64,
     pub updated_at: i64,
+    pub workspace_id: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -37,6 +38,8 @@ pub struct TaskInput {
     pub status: Option<String>,
     #[serde(default)]
     pub content_id: Option<String>,
+    #[serde(default)]
+    pub workspace_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -47,7 +50,7 @@ pub struct TaskCompleteInput {
 }
 
 const TASK_COLS: &str =
-    "id, user_id, kind, title, brief, status, content_id, result, created_at, updated_at";
+    "id, user_id, kind, title, brief, status, content_id, result, created_at, updated_at, workspace_id";
 
 fn row_to_task(row: &Row) -> rusqlite::Result<Task> {
     Ok(Task {
@@ -61,6 +64,7 @@ fn row_to_task(row: &Row) -> rusqlite::Result<Task> {
         result: row.get(7)?,
         created_at: row.get(8)?,
         updated_at: row.get(9)?,
+        workspace_id: row.get(10)?,
     })
 }
 
@@ -69,14 +73,16 @@ pub fn list_tasks(
     user_id: &str,
     status: Option<&str>,
     kind: Option<&str>,
+    workspace_id: Option<&str>,
 ) -> rusqlite::Result<Vec<Task>> {
     let sql = format!(
         "SELECT {TASK_COLS} FROM tasks
          WHERE user_id = ?1 AND (?2 IS NULL OR status = ?2) AND (?3 IS NULL OR kind = ?3)
+           AND (?4 IS NULL OR workspace_id = ?4)
          ORDER BY created_at DESC"
     );
     let mut stmt = conn.prepare(&sql)?;
-    let rows = stmt.query_map(params![user_id, status, kind], row_to_task)?;
+    let rows = stmt.query_map(params![user_id, status, kind, workspace_id], row_to_task)?;
     rows.collect()
 }
 
@@ -100,11 +106,12 @@ pub fn create_task(
     let ts = now();
     let id = uuid::Uuid::new_v4().to_string();
     conn.execute(
-        "INSERT INTO tasks (id, user_id, kind, title, brief, status, content_id, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8)",
+        "INSERT INTO tasks (id, user_id, workspace_id, kind, title, brief, status, content_id, created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9)",
         params![
             id,
             user_id,
+            input.workspace_id.clone().unwrap_or_default(),
             kind,
             input.title.clone().unwrap_or_default(),
             input.brief.clone().unwrap_or_default(),

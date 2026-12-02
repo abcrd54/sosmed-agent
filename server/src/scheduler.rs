@@ -39,14 +39,17 @@ async fn tick(state: &AppState) -> anyhow::Result<()> {
             };
             // Akun tujuan (platform + handle) tidak bisa dibaca Muse lewat agent
             // token (`/api/accounts` khusus sesi browser), jadi disertakan di brief.
-            let (platform, handle) = match crate::social::get_account(&db, &item.user_id, &item.account_id)? {
+            let (platform, handle) = match crate::social::get_account(&db, &item.workspace_id, &item.account_id)? {
                 Some(a) => (a.platform, a.handle),
                 None => ("(akun tidak ditemukan)".to_string(), String::new()),
             };
+            let project = crate::workspace::workspace_name(&db, &item.workspace_id)
+                .unwrap_or_default();
             // Blok JSON machine-readable untuk tooling Muse (mis. worker/scripts/publish.py).
             // Caption/hashtags ter-escape JSON sehingga aman walau multi-baris.
             let payload = serde_json::json!({
                 "content_id": item.id,
+                "project": project,
                 "platform": platform,
                 "handle": handle,
                 "caption": item.caption,
@@ -56,7 +59,7 @@ async fn tick(state: &AppState) -> anyhow::Result<()> {
             let brief = format!(
                 "Publish konten ini ke platform sosmed lewat API resmi (kredensial konektor \
                  ada di sisi Muse-mu, bukan di server).\n\n\
-                 - platform: {platform}\n- akun: {handle}\n- judul: {title}\n- kind: {kind}\n\
+                 - project: {project}\n- platform: {platform}\n- akun: {handle}\n- judul: {title}\n- kind: {kind}\n\
                  - caption: {caption}\n- hashtags: {tags}\n- jadwal: {sched}\n\
                  - content_id: {cid}\n\
                  - media: daftar lewat `GET /api/assets?content_id={cid}`, unduh tiap \
@@ -64,6 +67,7 @@ async fn tick(state: &AppState) -> anyhow::Result<()> {
                  Setelah terbit, selesaikan task dengan result JSON berisi external_id post:\n\
                  `{{\"external_id\": \"...\"}}`. Kalau tidak bisa publish, tandai `failed` dengan alasannya.\n\n\
                  <!--MUSE-PUBLISH\n{payload}\n-->",
+                project = project,
                 platform = platform,
                 handle = handle,
                 title = item.title,
@@ -83,6 +87,7 @@ async fn tick(state: &AppState) -> anyhow::Result<()> {
                 brief: Some(brief),
                 status: Some("pending".into()),
                 content_id: Some(item.id.clone()),
+                workspace_id: Some(item.workspace_id.clone()),
             };
             let task = crate::tasks::create_task(&db, &user.id, &input)
                 .map_err(|e| anyhow::anyhow!("{e:?}"))?;

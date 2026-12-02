@@ -36,8 +36,15 @@ onboarding lewat `worker/skills/manifest.json` (field `templates`).
 
 ## Multi-user (WAJIB dipahami)
 
-Platform ini **multi-user dengan isolasi penuh**:
-- Semua data (`accounts`, `content`, `affiliate_*`, `analytics_*`) punya `user_id`.
+Platform ini **multi-user dengan isolasi penuh**, dan tiap user bisa punya
+**banyak project** (brand/klien). Entitas `workspaces` (UI menyebutnya "Project";
+backend "workspace" agar tak bentrok papan Projects bawaan MVO). Data brand
+(`accounts`, `content`, `tasks`, `affiliate_*`, `conversions`) + office di-scope
+`workspace_id`; project aktif disimpan di sesi (extractor `WorkspaceUser`). Muse/
+agent token tetap **user-level** (1 Muse melayani semua project user; task bawa
+`workspace_id`). Beberapa jalur internal (asset, scheduler, penyelesaian task)
+tetap per `user_id`.
+- Semua data (`accounts`, `content`, `affiliate_*`, `analytics_*`) punya `user_id` + `workspace_id`.
 - Semua query & API **wajib** di-scope ke user pemilik sesi — jangan pernah menulis
   query tanpa filter `user_id` (kecuali lookup publik shortlink & scheduler global).
 - Data antar user tidak boleh bercampur: file hasil kerja, aset (`vo-data/assets/<user_id>/`),

@@ -58,11 +58,12 @@
     });
 
     async function goHome() {
-      // Belum ada profil -> onboarding dulu
+      // Belum punya project -> onboarding (buat project) dulu
       try {
-        const r = await fetch("/api/profile");
+        const r = await fetch("/api/workspaces");
         const d = await r.json();
-        location.href = d.ok && d.result ? "/" : "/onboarding.html";
+        const has = d.ok && Array.isArray(d.result) && d.result.length > 0;
+        location.href = has ? "/" : "/onboarding.html";
       } catch (e) {
         location.href = "/";
       }

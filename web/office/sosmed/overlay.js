@@ -33,8 +33,8 @@
   }
 
   // ---------- shell ----------
-  let root, overlay, bodyEl, navEl, whoEl, loaded = false, current = "dashboard";
-  const state = { accounts: [], contents: [], links: [] };
+  let root, overlay, bodyEl, navEl, whoEl, wsSel, loaded = false, current = "dashboard";
+  const state = { accounts: [], contents: [], links: [], workspaceId: null };
 
   function buildShell() {
     root = el(`<div class="sm-root"></div>`);
@@ -45,6 +45,7 @@
         <div class="sm-modal">
           <div class="sm-head">
             <div class="sm-brand">Office <span>Agent</span></div>
+            <select class="sm-ws" title="Project aktif"></select>
             <div class="sm-who"></div>
             <button class="sm-x" title="Tutup (Esc)">&times;</button>
           </div>
@@ -55,6 +56,16 @@
     navEl = overlay.querySelector(".sm-nav");
     bodyEl = overlay.querySelector(".sm-body");
     whoEl = overlay.querySelector(".sm-who");
+    wsSel = overlay.querySelector(".sm-ws");
+    wsSel.addEventListener("change", async () => {
+      const v = wsSel.value;
+      if (v === "__new__") { location.href = "/onboarding.html"; return; }
+      try {
+        await api("POST", `/api/workspaces/${v}/activate`);
+        // Ganti project = ganti kantor: reload supaya kanvas office ikut berganti.
+        location.reload();
+      } catch (e) { toast(e.message); }
+    });
     overlay.querySelector(".sm-x").addEventListener("click", close);
     overlay.addEventListener("mousedown", (e) => { if (e.target === overlay) close(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && overlay.classList.contains("open")) close(); });
@@ -74,7 +85,20 @@
       try { const me = await api("GET", "/api/auth/me"); whoEl.textContent = `${me.username} · ${me.role}`; loaded = true; }
       catch (e) { if (e.message !== "belum login") toast(e.message); return; }
     }
+    try { await loadWorkspaces(); } catch (e) { toast(e.message); }
     go(current);
+  }
+
+  async function loadWorkspaces() {
+    const [list, active] = await Promise.all([
+      api("GET", "/api/workspaces"),
+      api("GET", "/api/workspaces/active").catch(() => null),
+    ]);
+    state.workspaceId = (active && active.id) || (list[0] && list[0].id) || null;
+    wsSel.innerHTML =
+      list.map((w) => `<option value="${esc(w.id)}">${esc(w.name)}</option>`).join("") +
+      `<option value="__new__">+ Project baru…</option>`;
+    if (state.workspaceId) wsSel.value = state.workspaceId;
   }
   function close() { overlay.classList.remove("open"); }
 
@@ -256,7 +280,7 @@
   }
 
   async function renderTugas() {
-    const tasks = await api("GET", "/api/tasks");
+    const tasks = await api("GET", "/api/tasks?workspace_id=" + encodeURIComponent(state.workspaceId || ""));
     bodyEl.innerHTML = `
       <h2>Tugas Muse</h2><p class="sm-sub">Brief untuk Muse AI (muncul juga di worker/inbox).</p>
       <div class="sm-card"><h3>Buat tugas</h3>
@@ -273,7 +297,7 @@
       </table></div>`;
     bodyEl.querySelector("#sm-task-form").addEventListener("submit", async (e) => {
       e.preventDefault(); const f = e.target;
-      try { await api("POST", "/api/tasks", { kind: f.kind.value, title: f.title.value.trim(), brief: f.brief.value }); toast("Tugas dibuat", false); renderTugas(); } catch (err) { toast(err.message); }
+      try { await api("POST", "/api/tasks", { kind: f.kind.value, title: f.title.value.trim(), brief: f.brief.value, workspace_id: state.workspaceId }); toast("Tugas dibuat", false); renderTugas(); } catch (err) { toast(err.message); }
     });
     const complete = async (id, status) => { const result = prompt(status === "done" ? "Ringkasan hasil:" : "Alasan gagal:"); if (result === null) return;
       try { await api("POST", `/api/tasks/${id}/complete`, { status, result }); toast(status === "done" ? "Tugas selesai" : "Ditandai gagal", false); renderTugas(); } catch (e) { toast(e.message); } };

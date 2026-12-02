@@ -184,6 +184,33 @@ pub fn delete_session(conn: &Connection, token: &str) -> Result<(), ApiError> {
     Ok(())
 }
 
+/// Project (workspace) aktif pada sesi browser ini.
+pub fn session_active_workspace(conn: &Connection, token: &str) -> Option<String> {
+    let v: Option<Option<String>> = conn
+        .query_row(
+            "SELECT active_workspace_id FROM sessions WHERE token = ?1",
+            params![token],
+            |r| r.get(0),
+        )
+        .optional()
+        .ok()
+        .flatten();
+    v.flatten().filter(|s| !s.is_empty())
+}
+
+/// Set project aktif untuk sesi.
+pub fn set_active_workspace(
+    conn: &Connection,
+    token: &str,
+    workspace_id: &str,
+) -> rusqlite::Result<()> {
+    conn.execute(
+        "UPDATE sessions SET active_workspace_id = ?2 WHERE token = ?1",
+        params![token, workspace_id],
+    )?;
+    Ok(())
+}
+
 // ---------- agent tokens (Muse connect) ----------
 
 /// Prefix token agar mudah dikenali & tidak tertukar dengan password.
@@ -387,6 +414,53 @@ impl FromRequestParts<AppState> for AuthUser {
         let user = session_user(&db, &token)
             .ok_or_else(|| ApiError::Unauthorized("sesi tidak valid atau kedaluwarsa".into()))?;
         Ok(AuthUser(user))
+    }
+}
+
+/// User login + project (workspace) aktif — untuk handler brand yang di-scope
+/// per project. Hanya sesi cookie (browser); Muse/agent token tidak punya project
+/// aktif (tetap user-level). Bila belum ada project → error (frontend ke onboarding).
+pub struct WorkspaceUser {
+    pub user: User,
+    pub workspace_id: String,
+}
+
+impl FromRequestParts<AppState> for WorkspaceUser {
+    type Rejection = ApiError;
+
+    async fn from_request_parts(
+        parts: &mut Parts,
+        state: &AppState,
+    ) -> Result<Self, Self::Rejection> {
+        let token = cookie_value(&parts.headers, SESSION_COOKIE)
+            .map(str::to_owned)
+            .ok_or_else(|| ApiError::Unauthorized("belum login".into()))?;
+        let db = state.db();
+        let user = session_user(&db, &token)
+            .ok_or_else(|| ApiError::Unauthorized("sesi tidak valid atau kedaluwarsa".into()))?;
+
+        // Project aktif dari sesi; validasi masih milik user & belum di-archive.
+        let active = session_active_workspace(&db, &token).filter(|ws| {
+            crate::workspace::get_workspace(&db, &user.id, ws)
+                .ok()
+                .flatten()
+                .is_some()
+        });
+        let workspace_id = match active {
+            Some(ws) => ws,
+            None => match crate::workspace::latest_workspace_id(&db, &user.id).ok().flatten() {
+                Some(latest) => {
+                    let _ = set_active_workspace(&db, &token, &latest);
+                    latest
+                }
+                None => {
+                    return Err(ApiError::BadRequest(
+                        "belum ada project — buat project dulu".into(),
+                    ))
+                }
+            },
+        };
+        Ok(WorkspaceUser { user, workspace_id })
     }
 }
 
