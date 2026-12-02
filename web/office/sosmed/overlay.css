@@ -1,0 +1,134 @@
+/* Sosmed overlay — panel setup in-office untuk sosmed-agent.
+   Namespace .sm-* supaya tidak bentrok dengan kode MVO (vendored).
+   Dimuat terakhir; tidak menyentuh game.js. */
+.sm-root {
+  --sm-bg: #12141c;
+  --sm-panel: #1b1e2a;
+  --sm-panel2: #232736;
+  --sm-line: #2e3345;
+  --sm-text: #e8eaf2;
+  --sm-muted: #9aa1b5;
+  --sm-accent: #6c8cff;
+  --sm-ok: #3ecf8e;
+  --sm-warn: #f5b83d;
+  --sm-err: #f4645f;
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Launcher pill (bottom-center, area kosong di antara dua cluster MVO) */
+.sm-launch {
+  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+  z-index: 2147483000;
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: var(--sm-accent); color: #fff; border: 0;
+  padding: .5rem 1rem; border-radius: 999px; cursor: pointer;
+  font: 600 13px/1 system-ui, sans-serif;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}
+.sm-launch:hover { filter: brightness(1.08); }
+
+/* Backdrop + modal */
+.sm-overlay {
+  position: fixed; inset: 0; z-index: 2147483001;
+  background: rgba(4, 6, 12, .62); backdrop-filter: blur(2px);
+  display: none; align-items: center; justify-content: center; padding: 2.5vh 2vw;
+}
+.sm-overlay.open { display: flex; }
+.sm-modal {
+  width: min(1080px, 96vw); height: min(88vh, 820px);
+  background: var(--sm-bg); color: var(--sm-text);
+  border: 1px solid var(--sm-line); border-radius: 16px;
+  display: grid; grid-template-columns: 210px 1fr; grid-template-rows: auto 1fr;
+  grid-template-areas: "head head" "nav body";
+  overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, .55);
+}
+.sm-head {
+  grid-area: head; display: flex; align-items: center; gap: .8rem;
+  padding: .85rem 1.1rem; border-bottom: 1px solid var(--sm-line); background: var(--sm-panel);
+}
+.sm-head .sm-brand { font-weight: 750; letter-spacing: .3px; }
+.sm-head .sm-brand span { color: var(--sm-accent); }
+.sm-head .sm-who { color: var(--sm-muted); margin-left: auto; font-size: .85rem; }
+.sm-head .sm-x {
+  background: none; border: 0; color: var(--sm-muted); font-size: 1.4rem;
+  cursor: pointer; line-height: 1; padding: .1rem .4rem;
+}
+.sm-head .sm-x:hover { color: var(--sm-text); }
+
+.sm-nav {
+  grid-area: nav; border-right: 1px solid var(--sm-line); background: var(--sm-panel);
+  padding: .6rem; display: flex; flex-direction: column; gap: .2rem; overflow-y: auto;
+}
+.sm-nav button {
+  text-align: left; background: none; border: 0; color: var(--sm-muted);
+  padding: .5rem .7rem; border-radius: 8px; cursor: pointer; font: inherit;
+}
+.sm-nav button:hover { color: var(--sm-text); background: var(--sm-panel2); }
+.sm-nav button.active { color: var(--sm-text); background: var(--sm-panel2); }
+
+.sm-body { grid-area: body; padding: 1.1rem 1.25rem; overflow-y: auto; }
+.sm-body h2 { margin: 0 0 .3rem; font-size: 1.15rem; }
+.sm-body .sm-sub { color: var(--sm-muted); margin: 0 0 1rem; font-size: .9rem; }
+
+.sm-card {
+  background: var(--sm-panel); border: 1px solid var(--sm-line);
+  border-radius: 12px; padding: 1rem; margin-bottom: 1rem;
+}
+.sm-card h3 { margin: 0 0 .7rem; font-size: 1rem; }
+
+.sm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .7rem; }
+.sm-field label { display: block; color: var(--sm-muted); font-size: .78rem; margin-bottom: .25rem; }
+.sm-field input, .sm-field select, .sm-field textarea {
+  width: 100%; background: var(--sm-panel2); color: var(--sm-text);
+  border: 1px solid var(--sm-line); border-radius: 8px; padding: .5rem .65rem; font: inherit;
+}
+.sm-field textarea { min-height: 72px; resize: vertical; }
+.sm-field.wide { grid-column: 1 / -1; }
+
+.sm-btn {
+  background: var(--sm-accent); color: #fff; border: 0; padding: .5rem 1rem;
+  border-radius: 8px; cursor: pointer; font: 600 inherit; font-size: .9rem;
+}
+.sm-btn:hover { filter: brightness(1.08); }
+.sm-btn.secondary { background: var(--sm-panel2); color: var(--sm-text); border: 1px solid var(--sm-line); }
+.sm-btn.danger { background: var(--sm-err); }
+.sm-btn.small { padding: .3rem .65rem; font-size: .8rem; }
+
+.sm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .7rem; margin-bottom: 1rem; }
+.sm-stat { background: var(--sm-panel); border: 1px solid var(--sm-line); border-radius: 10px; padding: .8rem; }
+.sm-stat .n { font-size: 1.5rem; font-weight: 700; }
+.sm-stat .l { color: var(--sm-muted); font-size: .78rem; }
+
+.sm-table { width: 100%; border-collapse: collapse; }
+.sm-table th, .sm-table td { text-align: left; padding: .5rem .55rem; border-bottom: 1px solid var(--sm-line); vertical-align: top; }
+.sm-table th { color: var(--sm-muted); font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .4px; }
+.sm-table tr:last-child td { border-bottom: 0; }
+
+.sm-badge { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .74rem; font-weight: 650;
+  background: var(--sm-panel2); color: var(--sm-muted); border: 1px solid var(--sm-line); }
+.sm-badge.ok { color: var(--sm-ok); }
+.sm-badge.warn { color: var(--sm-warn); }
+.sm-badge.err { color: var(--sm-err); }
+.sm-badge.info { color: var(--sm-accent); }
+
+.sm-muted { color: var(--sm-muted); }
+.sm-mono { font-family: ui-monospace, Consolas, monospace; font-size: .82rem; }
+.sm-row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+pre.sm-code {
+  font-family: ui-monospace, Consolas, monospace; font-size: .78rem;
+  background: var(--sm-bg); border: 1px solid var(--sm-line); border-radius: 8px;
+  padding: .75rem .9rem; overflow-x: auto; white-space: pre; margin: .4rem 0 0;
+}
+
+.sm-toast {
+  position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%); z-index: 2147483002;
+  background: var(--sm-panel2); border: 1px solid var(--sm-line); color: var(--sm-text);
+  padding: .6rem 1rem; border-radius: 10px; display: none; max-width: 80vw;
+}
+.sm-toast.err { border-color: var(--sm-err); }
+.sm-toast.show { display: block; }
+
+@media (max-width: 680px) {
+  .sm-modal { grid-template-columns: 1fr; grid-template-areas: "head" "nav" "body"; height: 92vh; }
+  .sm-nav { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--sm-line); }
+}
