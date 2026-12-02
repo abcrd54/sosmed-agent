@@ -24,15 +24,30 @@ _ACTIVE: dict[str, subprocess.Popen[str]] = {}
 _LOCK = threading.Lock()
 
 
-def _kill_group(proc: "subprocess.Popen[str]", sig: int = signal.SIGKILL, reap: bool = True) -> None:
+_SIGKILL = getattr(signal, "SIGKILL", signal.SIGTERM)
+
+
+def _kill_group(proc: "subprocess.Popen[str]", sig: int | None = None, reap: bool = True) -> None:
     """Signal the CLI's whole process group and reap it (no defunct children)."""
-    try:
-        os.killpg(proc.pid, sig)
-    except OSError:
+    if sig is None:
+        sig = _SIGKILL
+    if not hasattr(os, "killpg"):
+        # Windows: no POSIX process groups; terminate the child directly.
         try:
-            proc.send_signal(sig)
+            if sig == getattr(signal, "SIGTERM", None):
+                proc.terminate()
+            else:
+                proc.kill()
         except OSError:
             pass
+    else:
+        try:
+            os.killpg(proc.pid, sig)
+        except OSError:
+            try:
+                proc.send_signal(sig)
+            except OSError:
+                pass
     if reap:
         try:
             proc.communicate(timeout=5)

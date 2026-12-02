@@ -1,106 +1,172 @@
-# Office Agent — Rencana Adaptasi
+# Office Agent — Rencana Adaptasi (v2)
 
 Platform social media management (brand/bisnis, affiliate, content creator) berbasis
-adaptasi **My Virtual Office** (AGPL-3.0, dipakai pribadi — tidak ada kewajiban buka
-source selama tidak didistribusikan/dipublikasikan sebagai layanan).
+adaptasi **My Virtual Office** (AGPL-3.0, pemakaian pribadi).
 
 **Sumber referensi:** `E:\project\my-virtual-office` (v0.13.1, sudah di-clone)
 **Target:** `E:\project\office-agent`
 
-## 1. Apa yang dipakai ulang dari MVO
+## 0. Arsitektur final (hybrid STB + VM Muse)
+
+```
+┌────────────────────────────┐         ┌─────────────────────────────────┐
+│  STB (Armbian + Docker)    │         │  Muse Secure VM (Debian)        │
+│  ─ Office server (MVO)     │◄───────►│  ─ Muse AI (agent, via akun)    │
+│  ─ Social data layer       │  sync / │  ─ Worker repo (dioperasikan    │
+│  ─ Publisher (API resmi)   │  tunnel ││    Muse: content creation,      │
+│  ─ Scheduler + analytics   │         ││    render video, riset, dll)    │
+│  Image < 100MB             │         │  ─ ffmpeg & tools berat         │
+└────────────┬───────────────┘         └──────────────┬──────────────────┘
+             │ LAN / tunnel                           │
+             ▼                                        ▼
+   Browser user (HP/laptop)                 WhatsApp (user ⇄ Muse)
+   office UI, chat, dashboard
+
+   Platform APIs: Meta Graph (IG/FB/Threads), YouTube, TikTok (outbound dari STB)
+```
+
+### Pembagian tugas
+
+| Komponen | Lokasi | Tugas |
+|---|---|---|
+| **Office server** | STB Docker | UI kantor, data layer, scheduling, publish ke platform (API resmi), analytics, affiliate tracker |
+| **Muse AI** | VM Muse | Semua handling kerja agent: bikin konten (foto/video/caption), riset, QA, perbaikan repo — dioperasikan lewat **WhatsApp** (akun, bukan API) |
+| **Worker repo** | VM Muse (clone dari repo utama) | Kode kerja berat yang Muse jalankan/maintain — harus "jelas" untuk AI (lihat §5) |
+| **User** | WhatsApp + browser | Instruksi ke Muse via WA; pantau kantor via browser |
+
+### Kanal komunikasi (tidak ada public IP di kedua sisi)
+
+- **STB ⇄ VM Muse:** mesh VPN **Tailscale** (atau ZeroTier) — jalan tanpa public IP,
+  outbound-only, aman. Alternatif: Cloudflare Tunnel di STB kalau butuh akses dari luar.
+  Fallback MVP: sinkronisasi lewat **git push/pull** (repo remote) — paling sederhana,
+  Muse paham git dengan baik.
+- **User ⇄ Muse:** WhatsApp (sudah tersedia di Muse).
+- **Muse ⇄ Platform:** lewat worker repo + file hasil di folder sync (mis. `inbox/` di
+  repo, atau volume bersama via Tailscale). **Bukan API** — Muse menyerahkan hasil kerja
+  sebagai file + commit/pesan WA.
+
+### Realita & batasan (wajib tahu)
+
+1. **Muse tidak punya API publik** — integrasi = akun + WhatsApp + VM. Orkestrasi lewat
+   chat punya latensi & keandalan terbatas; desain harus tahan pesan hilang/duplikat
+   (idempotent task, konfirmasi eksplisit via file hasil, bukan "kata-kata" di WA).
+2. **Muse VM tanpa public IP** → tidak bisa menerima koneksi masuk; semua koneksi harus
+   outbound dari VM (Tailscale/git).
+3. **ToS WhatsApp:** jangan pakai automation tidak resmi (Baileys/whatsapp-web.js) untuk
+   akun utama. Untuk MVP: **user berinteraksi langsung dengan Muse via WA**, platform
+   tidak otomatisasi WA. Kalau nanti butuh kanal WA untuk platform, pakai WhatsApp
+   Business API resmi.
+4. **Publish ke sosmed tetap lewat API resmi dari STB** (Meta Graph, YouTube, TikTok)
+   — lebih andal & legal daripada browser automation. Muse menyiapkan materinya,
+   platform yang mengeksekusi publish.
+5. Muse free tier ada batas token/minggu — desain tugas harus efisien, cache hasil.
+
+## 0b. Multi-user (scope per user)
+
+Keputusan: **self-hosted bersama** (satu instalasi STB untuk beberapa user),
+**isolasi data penuh per user**, **Muse & office per user**.
+
+- **Auth asli**: tabel `users` + `sessions`, password Argon2id, cookie `HttpOnly`.
+  User pertama = `owner` (admin instalasi), sisanya `user`.
+- **Row-level scoping**: semua tabel data punya `user_id`; setiap query & endpoint
+  `/api/*` di-scope ke user dari sesi login (extractor `AuthUser` di `server/src/auth.rs`).
+  User A tidak bisa melihat/mengubah data user B.
+- **Pengecualian publik**: shortlink `/l/<code>` (kode unik global, klik tercatat ke
+  pemilik link) dan `/health`.
+- **Channel Muse per user**: `worker/inbox/<username>/<task-id>/` →
+  `worker/outbox/<username>/<task-id>/`. Brief, hasil, dan konfirmasi tidak bercampur.
+- **Office per user**: tiap user punya kantor virtual & agent-nya sendiri
+  (config office di-scope `user_id`, menyusul di fase frontend).
+- **Token platform** (OAuth IG/TikTok/YT) milik per user, disimpan terpisah per akun.
+- **Scheduler global**, tapi antrian publish per user (konten membawa `user_id`).
+- **Skala**: SQLite row-level cukup untuk puluhan user di STB. Kalau suatu saat jadi
+  SaaS publik: pertimbangkan DB per user + review AGPL lagi.
+
+## 1. Apa yang dipakai ulang dari MVO (STB / office server)
 
 | Subsystem | Lokasi di MVO | Nilai untuk kita |
 |---|---|---|
-| Office renderer 2D (pixel canvas) | `app/game.js` (29k ln) + office-life/ | **Langsung dipakai** — visual kantor, karakter agent, meja, animasi kerja |
-| Office renderer 3D (WebGL2 sprite-stack) | `app/stack/` (8k ln) | Opsional, sudah built-in |
-| Chat pipeline (streaming, approvals, tool feed) | `chat.js` + `chat-*.js` + `office_chat_bridge.py` | **Langsung dipakai** — jendela chat universal untuk semua agent |
-| Provider SDK (adapter contract + universal events) | `app/providers/registry.py` + `docs/PROVIDER-SDK.md` | **Dipakai + diperluas** jadi "network adapter" sosmed |
-| Agent harness runners (Codex/Claude Code/OpenCode CLI) | `app/providers/codex.py`, `claude_code.py`, `opencode.py` | **Langsung dipakai** — agent AI yang mengerjakan tugas nyata |
-| UI chrome (windows, dock, themes, setup wizard) | `ui-modern.js`, `ui-themes.js`, `setup.html` | **Langsung dipakai** |
-| Projects board (kanban + workflow) | `projects.js` + `project_store.py` | **Dipakai** — jadi content calendar / campaign board |
-| Data layer flat JSON/SQLite di satu data dir | `/data` (`office-config.json`, `projects.json`, dst) | Pola dipakai, entity-nya diganti |
+| Office renderer 2D + 3D | `app/game.js`, `app/stack/` | Visual kantor — jalan di browser, bukan di STB |
+| Chat pipeline universal | `chat.js` + `chat-*.js` + `office_chat_bridge.py` | Jendela chat (nanti bisa dipakai untuk kanal WA) |
+| Provider SDK | `app/providers/registry.py` | Kontrak adapter → dipakai untuk "platform connectors" sosmed |
+| UI chrome, themes, setup wizard | `ui-modern.js`, `setup.html`, dst | Langsung dipakai |
+| Projects board | `projects.js`, `project_store.py` | Content calendar / campaign board |
+| Data layer JSON+SQLite per data dir | pola `/data` | Entity diganti: accounts, content, schedule, affiliate, analytics |
 
-**Dibuang / dinonaktifkan:** SMS/Twilio panel, Hermes platform plugin, tournament/darts/pong
-(bisa dibiarkan saja mati), OpenClaw gateway (opsional), license Lemon Squeezy
-(pakai `_VO_INT=1` developer mode — resmi didukung, tidak perlu patch).
+**Dibuang:** Node provider-layer (OpenClaw/Hermes) — hemat ~400MB+, SMS/Twilio, license
+Lemon Squeezy (pakai `_VO_INT=1`), tests/website/docs tidak masuk image Docker.
 
 ## 2. Apa yang dibangun baru
 
-### A. Social Data Layer (`app/social/`) — inti platform baru
-Entity baru, pola penyimpanan mengikuti MVO (JSON atomik + SQLite):
-- **accounts** — akun IG/TikTok/YT/FB/Threads per brand, OAuth tokens, status koneksi
-- **content** — post draft → asset (foto/video) → caption/hashtag → approval → terjadwal → terbit
-- **schedule** — kalender editorial, slot waktu per akun, retry/publish log
-- **affiliate** — link/campaign, shortlink redirector (`/l/<code>`) untuk click tracking,
-  conversion & komisi (manual import / postback), laporan per campaign
-- **analytics** — snapshot metrik harian per platform (reach, engagement, followers,
-  views), trend & laporan
-- **assets** — library foto/video hasil generate/edit, versi & thumbnail
+### A. Social Data Layer (`app/social/`)
+- **accounts** — akun IG/TikTok/YT/FB/Threads per brand, OAuth tokens
+- **content** — draft → asset → caption → approval → terjadwal → terbit
+- **schedule** — kalender editorial, auto-publish, retry/publish log
+- **affiliate** — link/campaign, shortlink redirector `/l/<code>`, konversi & komisi
+- **analytics** — snapshot metrik harian, trend, laporan
+- **assets** — library foto/video (hasil kerja Muse), versi & thumbnail
 
-### B. Platform Connectors (adapter per platform, kontrak mirip Provider SDK)
-Realita API resmi (wajib daftar developer app + OAuth, per platform):
+### B. Platform Connectors (dari STB, API resmi)
+Meta Graph (IG Business/FB Pages/Threads — satu app Meta), YouTube Data+Analytics API,
+TikTok Content Posting API. OAuth per akun. Butuh akun developer per platform (PR izin).
 
-| Platform | API | Bisa |
-|---|---|---|
-| Instagram (Business/Creator) | Instagram Graph API (Meta) | publish foto/video/carousel/reels, insights, komentar |
-| Facebook Pages | Graph API (Meta) | publish + insights |
-| Threads | Threads API (Meta) | publish + insights |
-| YouTube | Data API v3 + Analytics API | upload video/shorts, analytics |
-| TikTok | Content Posting API + Display API | upload video, insights (perlu app review) |
+### C. Muse Work Channel (`worker/` — repo yang "jelas untuk Muse AI")
+- Struktur kerja berat yang Muse operasikan di VM-nya: `worker/content/` (pipeline
+  foto/video via ffmpeg), `worker/scripts/` (CLI kecil dengan `--help` + output JSON),
+  `worker/inbox/`, `worker/outbox/`
+- Konvensi kerja: setiap tugas = satu folder brief di `worker/inbox/<task-id>/`
+  (brief.md + aset), hasil = `worker/outbox/<task-id>/` + ringkasan WA
+- Muse memakai model/gambar/video bawaannya sendiri — platform tidak butuh API AI
 
-Catatan: **browser automation ilegal ToS & rapuh** — tidak dipakai. Butuh akun
-developer Meta (satu app bisa untuk IG/FB/Threads) + Google Cloud (YouTube) +
-TikTok for Developers. Ini PR akun/izin, bukan coding.
-
-### C. Content Creation Pipeline (foto/video AI)
-- Tool agent: generate gambar (API: OpenAI Images / Replicate / Stable Diffusion
-  lokal), assembly video (ffmpeg: slideshow, b-roll, subtitle burn), caption &
-  hashtag generator (LLM via harness agent), resize/re-encode per platform
-- Diekspos sebagai **skills** untuk agent (MVO punya Skills library bawaan) supaya
-  agent bisa bikin konten end-to-end lewat chat
-- Output masuk `assets`, lalu ke `content` untuk di-review & dijadwalkan
-
-### D. Agent Roles & Office Integration
-- Role agent: **Content Creator**, **Publisher/Scheduler**, **Analyst**, **Affiliate Manager**
-- Desk monitor & chips menampilkan kerja nyata: "render video…", "posting ke IG…",
-  "narik analytics…"
-- Office Life events: "Post tayang!", "Campaign affiliate capai target", standup harian
-  berisi ringkasan performa
-
-### E. Dashboard & Reporting
-- Halaman baru memakai window chrome MVO: Analytics dashboard, Affiliate report,
-  Content calendar (ganti/berdampingan dengan Projects board)
+### D. Agent Roles & Office
+- Role: **Content Creator** (via Muse), **Publisher**, **Analyst**, **Affiliate Manager**
+- Desk monitor/chips menampilkan status tugas Muse (dari file hasil, bukan WA)
+- Office Life: "Post tayang!", "Konten dari Muse masuk", standup performa harian
 
 ## 3. Fase pengerjaan
 
 | Fase | Isi | Status |
 |---|---|---|
-| **0. Fondasi** | Copy MVO ke office-agent, git init, jalanin lokal (Python + Node), setup wizard, unlock `_VO_INT=1`, hubungkan 1 harness (OpenCode) | ⬜ |
-| **1. Social Data Layer** | Module `app/social/`, entity + storage + API endpoints dasar, halaman stub | ⬜ |
-| **2. 1 platform jalan penuh** | Connector Instagram (Graph API) end-to-end: OAuth, draft, schedule, publish, insights | ⬜ |
-| **3. Content creation** | Tool generate foto/video + caption, integrasi ke chat agent & skills | ⬜ |
-| **4. Scheduling & multi-akun** | Kalender editorial, auto-publish, multi-akun/brand | ⬜ |
-| **5. Affiliate & analytics** | Shortlink tracker, konversi/komisi, dashboard analytics | ⬜ |
-| **6. Platform lain** | TikTok, YouTube, Facebook, Threads (butuh approval app masing-masing) | ⬜ |
-| **7. Office polish** | Role agent, office life events, branding ulang | ⬜ |
+| **0. Fondasi** | Copy MVO ke `reference/mvo`, restrukturisasi repo, dokumentasi AGENTS.md/README | ✅ |
+| **1. Backend Rust skeleton** | `server/` axum + SQLite: auth multi-user (Argon2 + sesi + isolasi per user), schema social layer, CRUD accounts/content, calendar, affiliate shortlink + klik tracking, analytics summary, scheduler stub | ✅ smoke test lulus |
+| **2. Muse Work Channel** | Struktur `worker/`, konvensi inbox/outbox, template brief | 🟡 template ada, pipeline menyusul |
+| **3. Frontend MVP** | `web/` — halaman dashboard, content calendar, accounts (adaptasi UI chrome MVO) | ⬜ |
+| **4. 1 platform penuh** | Connector Instagram (Meta Graph): OAuth, draft, schedule, publish, insights | ⬜ |
+| **5. Scheduling & multi-akun** | Eksekusi scheduler → connector, auto-publish, multi-brand | ⬜ |
+| **6. Affiliate & analytics lengkap** | Konversi/komisi, pull insights platform, dashboard | ⬜ |
+| **7. Platform lain** | TikTok, YouTube, FB, Threads | ⬜ |
+| **8. Office canvas** | Port renderer kantor MVO + presence/status agent | ⬜ |
+| **9. Deploy hybrid** | Binary musl ARM64 → Docker STB; Tailscale STB ⇄ VM Muse; sinkronisasi worker | ⬜ |
 
-## 4. Keputusan teknis awal
+## 4. Keputusan teknis
 
-- **Runtime:** Python 3.12 + Node 24 (sudah ada di mesin), tanpa Docker untuk
-  development (Windows). Docker optional untuk deployment.
-- **Server:** tetap `server.py` awalnya (monolith MVO), modul baru dipisah di
-  `app/social/` supaya tidak makin menggembung. Refactor besar menyusul kalau perlu.
-- **Penyimpanan:** SQLite untuk analytics/affiliate (data time-series), JSON atomik
-  untuk config/content (pola MVO). Semua di `./vo-data`.
-- **Secrets:** OAuth tokens & API keys di file terpisah (`provider-secrets.json`
-  pattern MVO), tidak masuk git.
-- **Auth harness agent:** mulai dari OpenCode (sudah ter-setup di mesin ini).
+- **Backend: Rust** (axum + tokio + rusqlite bundled). Alasan: target STB ARM64 yang
+  lemah + budget 6,5GB — satu binary statis, RAM minimal, image Docker < 30MB, tanpa
+  runtime dependency. Dev di Windows native tanpa masalah kompatibilitas.
+- **Frontend:** JavaScript (adaptasi MVO) — office canvas & UI chrome tetap dipakai.
+- **Deploy STB:** Docker dari binary `aarch64-unknown-linux-musl` (distroless/scratch).
+  Data di volume `vo-data/` (idealnya SD/USB). CI check ukuran image.
+- **Deploy VM Muse:** worker repo + tools berat (ffmpeg) dioperasikan Muse.
+- **Penyimpanan:** SQLite (semua data; skema di `server/migrations/`).
+- **Secrets:** kolom/file terpisah, tidak pernah dikirim ke response API / git.
+- **Scheduler:** background task tokio di `server/src/scheduler.rs` — dipisah dari
+  request handler; eksekusi publish menyusul saat connector siap.
 
-## 5. Risiko & catatan
+## 5. Konvensi "repo jelas untuk Muse AI"
 
-- Approval app Meta/Google/TikTok bisa lambat → mulai dengan 1 platform (IG) + mode
-  "publish manual reminder" sebagai fallback.
-- `server.py` 23k baris monolith → modul baru WAJIB terpisah, jangan menambah routing
-  berpencar.
-- AGPL: aman untuk pribadi; kalau suatu saat mau dijual/dipublikasikan, source wajib
-  dibuka — pertimbangkan sebelum investasi besar di fork ini.
+- `AGENTS.md` di root: peta repo, cara menjalankan tiap bagian, konvensi inbox/outbox,
+  aturan keamanan (jangan sentuh secrets, jangan publish tanpa approval)
+- Setiap script CLI punya `--help`, output JSON di stdout, exit code jelas
+- Brief tugas selalu terstruktur (template `worker/inbox/_template/`)
+- Dokumentasi keputusan di `docs/` (Muse bisa membaca & melanjutkan)
+
+## 6. Risiko
+
+- Orkestrasi lewat WA & file-sync tidak real-time — desain harus async & idempotent
+- ToS platform sosmed: wajib API resmi untuk publish; approval app Meta/Google/TikTok
+  bisa lambat → fallback "reminder publish manual" untuk MVP
+- Batas token Muse free tier → tugas efisien, hasil di-cache di repo
+- AGPL: aman untuk pribadi; kalau suatu saat dipublikasikan/dijual, source wajib dibuka
+- Backend Rust ditulis baru — risiko utama bukan monolith lagi, tapi kecocokan API
+  dengan frontend MVO yang diadaptasi (port bertahap, endpoint ditulis sesuai kebutuhan
+  frontend yang dipakai saja)

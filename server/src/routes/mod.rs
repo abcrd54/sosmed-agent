@@ -1,0 +1,42 @@
+pub mod api;
+pub mod auth;
+pub mod shortlink;
+
+use std::sync::{Arc, Mutex};
+
+use axum::extract::FromRef;
+use rusqlite::Connection;
+
+use crate::config::Config;
+
+#[derive(Clone)]
+pub struct AppState {
+    pub inner: Arc<AppStateInner>,
+}
+
+pub struct AppStateInner {
+    pub db: Mutex<Connection>,
+    pub config: Config,
+}
+
+impl AppState {
+    pub fn new(db: Connection, config: Config) -> Self {
+        Self {
+            inner: Arc::new(AppStateInner {
+                db: Mutex::new(db),
+                config,
+            }),
+        }
+    }
+
+    /// Kunci database. Error kalau lock teracuni (panic di thread lain).
+    pub fn db(&self) -> std::sync::MutexGuard<'_, Connection> {
+        self.inner.db.lock().unwrap_or_else(|e| e.into_inner())
+    }
+}
+
+impl FromRef<AppState> for Config {
+    fn from_ref(s: &AppState) -> Self {
+        s.inner.config.clone()
+    }
+}

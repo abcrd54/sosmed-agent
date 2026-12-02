@@ -15,6 +15,8 @@ import os
 import stat
 import tempfile
 
+import win_compat  # noqa: F401  (Windows dev: fills POSIX-only os.fchmod/fchown/chown with no-ops)
+
 _UNSET = object()
 
 

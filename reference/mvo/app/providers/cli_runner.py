@@ -114,6 +114,16 @@ class CliRun:
         self.terminate()
 
     def _signal_group(self, sig: int) -> None:
+        if not hasattr(os, "killpg"):
+            # Windows: no POSIX process groups; signal the child directly.
+            try:
+                if sig == getattr(signal, "SIGTERM", None):
+                    self.proc.terminate()
+                else:
+                    self.proc.kill()
+            except OSError:
+                pass
+            return
         try:
             os.killpg(self.proc.pid, sig)
         except (ProcessLookupError, PermissionError):
